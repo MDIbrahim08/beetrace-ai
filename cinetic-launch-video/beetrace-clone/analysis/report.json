@@ -1,0 +1,266 @@
+{
+ "source": "source.mp4",
+ "input": "E:\\deepfake project\\deepfake-detector-pro\\cinetic-launch-video\\my-video\\sample videos\\WhatsApp Video 2026-12-27 at 8.40.51 AM.mp4",
+ "video": {
+  "duration": 41.1,
+  "width": 720,
+  "height": 400,
+  "fps": 30.0,
+  "has_audio": true,
+  "channels": 2
+ },
+ "crop": null,
+ "analysed": "source.mp4",
+ "shots": [],
+ "pacing": {
+  "count": 0,
+  "mean_shot_s": null,
+  "shortest_s": null,
+  "longest_s": null
+ },
+ "audio": {
+  "present": true,
+  "silent": false,
+  "levels_db": {
+   "L": -15.7,
+   "R": -15.6,
+   "mono": -16.8
+  },
+  "phase_inverted": false,
+  "noise_floor_db": -22.3,
+  "bpm": 143.55,
+  "beat_seconds": 0.418,
+  "first_beat": 0.093,
+  "beats": [
+   0.093,
+   0.488,
+   0.882,
+   1.277,
+   1.672,
+   2.067,
+   2.461,
+   2.879,
+   3.297,
+   3.715,
+   4.133,
+   4.551,
+   4.969,
+   5.364,
+   5.782,
+   6.2,
+   6.641,
+   7.012,
+   7.454,
+   7.872,
+   8.266,
+   8.684,
+   9.102,
+   9.52,
+   9.938,
+   10.356,
+   10.774,
+   11.169,
+   11.587,
+   12.005,
+   12.423,
+   12.841,
+   13.259,
+   13.677,
+   14.071,
+   14.489,
+   14.907,
+   15.302,
+   15.72,
+   16.138,
+   16.579,
+   16.997,
+   17.392,
+   17.786,
+   18.228,
+   18.622,
+   19.017,
+   19.412,
+   19.807,
+   20.201,
+   20.619,
+   21.107,
+   21.525,
+   21.943,
+   22.361,
+   22.779,
+   23.197,
+   23.615,
+   24.009,
+   24.404,
+   24.845,
+   25.263,
+   25.681,
+   26.076,
+   26.471,
+   26.889,
+   27.307,
+   27.725,
+   28.143,
+   28.561,
+   28.979,
+   29.373,
+   29.814,
+   30.232,
+   30.627,
+   31.045,
+   31.44,
+   31.858,
+   32.276,
+   32.67,
+   33.088,
+   33.506,
+   33.924,
+   34.342,
+   34.807,
+   35.248,
+   35.689,
+   36.13,
+   36.571,
+   37.013,
+   37.454,
+   37.895
+  ],
+  "best_30s_starts": [
+   {
+    "start": 0.09,
+    "density": 2.056
+   },
+   {
+    "start": 1.67,
+    "density": 2.026
+   },
+   {
+    "start": 3.3,
+    "density": 1.997
+   },
+   {
+    "start": 4.97,
+    "density": 1.965
+   },
+   {
+    "start": 6.64,
+    "density": 1.869
+   }
+  ],
+  "peak_candidates": [
+   {
+    "t": 4.97,
+    "rise": 1.16,
+    "level_after": 0.8,
+    "kind": "lift"
+   },
+   {
+    "t": 21.94,
+    "rise": 1.55,
+    "level_after": 1.86,
+    "kind": "lift"
+   },
+   {
+    "t": 37.89,
+    "rise": 2.46,
+    "level_after": -1.81,
+    "kind": "lift"
+   }
+  ],
+  "quality_warning": null
+ },
+ "shot_details": [
+  {
+   "shot": 1,
+   "start": 0.0,
+   "end": 41.1,
+   "camera": {
+    "pan_x": -0.0006,
+    "tilt_y": 0.0011,
+    "zoom": -0.0022,
+    "rotate": -0.005,
+    "kind": [
+     "static"
+    ],
+    "speed": 0.005,
+    "pace": "still"
+   },
+   "look": {
+    "brightness": 0.894,
+    "contrast": 0.255,
+    "dark_ratio": 0.001,
+    "colourfulness": 0.078,
+    "dominant": [
+     "#FDFDFD",
+     "#414041",
+     "#1E201C",
+     "#80BE26"
+    ]
+   }
+  }
+ ],
+ "flashes": [
+  5.17,
+  31.83,
+  33.0,
+  36.67
+ ],
+ "look_summary": {
+  "low_key_shots": 0.0,
+  "moving_camera_shots": 0.0,
+  "mean_brightness": 0.894,
+  "camera_kinds": [
+   "static"
+  ]
+ },
+ "fingerprint": {
+  "file": "fingerprint.json",
+  "cadence": {
+   "moving_frames": 162,
+   "hold_ratio": 0.031,
+   "frames_per_drawing": 1.03,
+   "drawings_per_second": 23.3,
+   "label": "on ones"
+  },
+  "peaks": [
+   {
+    "t": 11.0,
+    "height": 0.586,
+    "prominence": 0.28,
+    "build_slope": 0.011,
+    "breath_s": 1.25,
+    "breath_depth": 0.211,
+    "rise_frames": 14,
+    "hold_s": 0.333,
+    "decay_s": 0.417,
+    "beat_offset_frames": -4.1
+   },
+   {
+    "t": 15.333,
+    "height": 0.486,
+    "prominence": 0.137,
+    "build_slope": 0.0067,
+    "breath_s": 1.375,
+    "breath_depth": 0.238,
+    "rise_frames": 14,
+    "hold_s": 0.417,
+    "decay_s": 0.5,
+    "beat_offset_frames": 0.8
+   },
+   {
+    "t": 37.667,
+    "height": 0.347,
+    "prominence": 0.34,
+    "build_slope": -0.0288,
+    "breath_s": 1.208,
+    "breath_depth": 0.369,
+    "rise_frames": 18,
+    "hold_s": 0.417,
+    "decay_s": 1.167,
+    "beat_offset_frames": 5.1
+   }
+  ],
+  "static_overlay": 0.0,
+  "rhythm": {}
+ }
+}

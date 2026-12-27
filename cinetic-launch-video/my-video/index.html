@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --ink: #0a0b10;
+        --muted: #505568;
+        --violet: #5b3bd1;
+        --violet-soft: #ede9ff;
+        --lime: #a3e635;
+        --lime-deep: #4d7c0f;
+        --obsidian: #0d0f17;
+        --obsidian-card: #151926;
+        --line: #262c3f;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        perspective: 1400px;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .cam {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .bg-studio {
+        background:
+          radial-gradient(circle at 15% 15%, rgba(91, 59, 209, 0.06), transparent 42%),
+          radial-gradient(circle at 85% 85%, rgba(163, 230, 53, 0.08), transparent 40%),
+          var(--bg);
+      }
+      .bg-lime {
+        background: #84cc16;
+        color: #0a0b10;
+      }
+      .bg-obsidian {
+        background:
+          radial-gradient(circle at 80% 18%, rgba(91, 59, 209, 0.24), transparent 46%),
+          radial-gradient(circle at 20% 85%, rgba(163, 230, 53, 0.14), transparent 42%),
+          var(--obsidian);
+        color: #ffffff;
+      }
+      /* Sample-2 Signature Corner-Handle Selection Highlight Box */
+      .hl-box {
+        position: relative;
+        display: inline-block;
+        padding: 8px 22px;
+        background: var(--lime);
+        color: #0a0b10;
+        border: 2.5px solid var(--violet);
+        border-radius: 6px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .hl-box::before,
+      .hl-box::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: #fff;
+        border: 2.5px solid var(--violet);
+      }
+      .hl-box::before { top: -6px; left: -6px; }
+      .hl-box::after { bottom: -6px; right: -6px; }
+      .hl-violet {
+        background: var(--violet);
+        color: #fff;
+        border-color: var(--lime);
+      }
+      .hl-violet::before,
+      .hl-violet::after {
+        border-color: var(--lime);
+      }
+      .display {
+        font-size: 112px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1.02;
+      }
+      .h2 {
+        font-size: 64px;
+        font-weight: 800;
+        letter-spacing: -0.038em;
+        line-height: 1.06;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: rgba(91, 59, 209, 0.1);
+        color: var(--violet);
+        border: 1.5px solid rgba(91, 59, 209, 0.25);
+      }
+      .pill-dark {
+        background: rgba(163, 230, 53, 0.14);
+        color: var(--lime);
+        border: 1.5px solid rgba(163, 230, 53, 0.35);
+      }
+      .card-light {
+        background: #ffffff;
+        border: 1.5px solid rgba(10, 11, 16, 0.08);
+        border-radius: 26px;
+        box-shadow: 0 28px 65px rgba(10, 11, 16, 0.09);
+      }
+      .card-dark {
+        background: var(--obsidian-card);
+        border: 1.5px solid var(--line);
+        border-radius: 24px;
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+      }
+      .media-frame {
+        border-radius: 28px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 34px 80px rgba(10, 11, 16, 0.18);
+      }
+      .media-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .pipe-node {
+        padding: 14px 20px;
+        border-radius: 12px;
+        background: #1c2233;
+        border: 1.5px solid #2e364f;
+        color: #eef1ff;
+        font-size: 21px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .pipe-node .tag {
+        font-size: 14px;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 6px;
+        background: rgba(163, 230, 53, 0.16);
+        color: var(--lime);
+        letter-spacing: 0.04em;
+      }
+      .pipe-node.hot {
+        border-color: var(--lime);
+        background: linear-gradient(135deg, rgba(163, 230, 53, 0.14), rgba(91, 59, 209, 0.18));
+      }
+      .matrix-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 10px;
+        width: 560px;
+      }
+      .m-cell {
+        width: 38px;
+        height: 38px;
+        border-radius: 6px;
+        background: #e5e8f0;
+        border: 1px solid rgba(10, 11, 16, 0.06);
+      }
+      .bar-track {
+        width: 100%;
+        height: 20px;
+        border-radius: 999px;
+        background: rgba(10, 11, 16, 0.08);
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 999px;
+      }
+      .scan-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, transparent, var(--lime), var(--violet), transparent);
+        box-shadow: 0 0 28px rgba(163, 230, 53, 0.85);
+        pointer-events: none;
+      }
+      .sweep-band {
+        position: absolute;
+        top: -20%;
+        bottom: -20%;
+        left: 0;
+        width: 42%;
+        background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.62) 50%, rgba(255,255,255,0) 100%);
+        pointer-events: none;
+      }
+      .footer-brand {
+        position: absolute;
+        left: 56px;
+        bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: rgba(10, 11, 16, 0.72);
+        pointer-events: none;
+      }
+      .footer-brand .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--violet);
+      }
+      .corner-meta {
+        position: absolute;
+        right: 56px;
+        top: 40px;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: rgba(10, 11, 16, 0.72);
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="60"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- librosa beat-locked soundtrack (112.35 BPM, 60.0s) -->
+      <audio id="bgm" src="assets/bgm.mp3" data-start="0" data-duration="60" data-volume="0.38" data-audio-fade-in="0.6" data-audio-fade-out="2.2"></audio>
+      <audio id="sfx1" src="assets/sfx_pop.ogg" data-start="5.29" data-duration="0.37" data-volume="0.52"></audio>
+      <audio id="sfx2" src="assets/sfx_tick.ogg" data-start="7.41" data-duration="0.37" data-volume="0.5"></audio>
+      <audio id="sfx3" src="assets/sfx_pop.ogg" data-start="11.61" data-duration="0.37" data-volume="0.62"></audio>
+      <audio id="sfx4" src="assets/sfx_tick.ogg" data-start="15.83" data-duration="0.37" data-volume="0.54"></audio>
+      <audio id="sfx5" src="assets/sfx_pop.ogg" data-start="22.15" data-duration="0.37" data-volume="0.5"></audio>
+      <audio id="sfx6" src="assets/sfx_pop.ogg" data-start="28.50" data-duration="0.37" data-volume="0.55"></audio>
+      <audio id="sfx7" src="assets/sfx_tick.ogg" data-start="38.99" data-duration="0.37" data-volume="0.54"></audio>
+      <audio id="sfx8" src="assets/sfx_pop.ogg" data-start="49.55" data-duration="0.37" data-volume="0.52"></audio>
+      <audio id="sfx9" src="assets/sfx_pop.ogg" data-start="54.24" data-duration="0.37" data-volume="0.6"></audio>
+
+      <!-- SCENE 0 (0.00 - 5.29s): Nano Banana Hero Scan Opener -->
+      <div id="s0" class="scene bg-studio clip" data-start="0" data-duration="5.29" data-track-index="0">
+        <div id="s0-cam" class="cam" style="position:relative;">
+          <img id="s0-hero" src="assets/nb_hero_scan.jpg" alt="BeeTrace Optical Forensic Scanner" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />
+          <div id="s0-overlay" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(248,249,251,0.88) 0%, rgba(248,249,251,0.18) 54%, rgba(248,249,251,0.10) 100%);"></div>
+          <div id="s0-scan" class="scan-bar" style="top:12%;"></div>
+          <div id="s0-copy" style="position:absolute;left:96px;top:50%;width:760px;">
+            <div class="pill">Deepfake Detector Pro · v2.0</div>
+            <div class="display" style="margin-top:26px;">
+              Spot every<br />
+              <span class="hl-box" style="margin-top:12px;">synthetic</span> frame.
+            </div>
+            <div style="font-size:30px;color:var(--muted);margin-top:26px;font-weight:500;">
+              Multi-modal AI forensics for image, audio &amp; video.
+            </div>
+          </div>
+          <div class="corner-meta">SCAN · 112.35 BPM</div>
+          <div class="footer-brand"><span class="dot"></span>BEETRACE</div>
+        </div>
+      </div>
+
+      <!-- SCENE 1 (5.29 - 11.61s): Sample 2 Kinetic Highlight-Box Staccato -->
+      <div id="s1" class="scene bg-studio clip" data-start="5.29" data-duration="6.32" data-track-index="0">
+        <div id="s1-cam" class="cam">
+          <div id="s1-a" style="position:absolute;display:flex;align-items:center;gap:28px;font-size:94px;font-weight:800;letter-spacing:-0.04em;">
+            <span>3s</span>
+            <span class="hl-box">voice clone</span>
+          </div>
+          <div id="s1-b" style="position:absolute;display:flex;align-items:center;gap:28px;font-size:94px;font-weight:800;letter-spacing:-0.04em;">
+            <span>60 FPS</span>
+            <span class="hl-box hl-violet">face swap</span>
+          </div>
+          <div id="s1-c" style="position:absolute;text-align:center;">
+            <div style="font-size:88px;font-weight:800;letter-spacing:-0.04em;">
+              Black-box tools give
+            </div>
+            <div style="font-size:108px;margin-top:18px;">
+              <span class="hl-box">zero proof.</span>
+            </div>
+          </div>
+          <div class="corner-meta">THREAT LANDSCAPE</div>
+          <div class="footer-brand"><span class="dot"></span>BEETRACE</div>
+        </div>
+      </div>
+
+      <!-- SCENE 2 (11.61 - 15.83s): Sample 2 Full-Bleed Electric Lime Brand Flash -->
+      <div id="s2" class="scene bg-lime clip" data-start="11.61" data-duration="4.22" data-track-index="0">
+        <div id="s2-cam" class="cam" style="flex-direction:column;gap:28px;">
+          <div id="s2-badge" style="width:140px;height:140px;border-radius:32px;background:#0a0b10;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 70px rgba(10,11,16,0.28);">
+            <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+              <polygon points="40,6 70,23 70,57 40,74 10,57 10,23" stroke="#a3e635" stroke-width="5" fill="none" />
+              <polygon points="40,20 58,30 58,50 40,60 22,50 22,30" fill="#5b3bd1" />
+              <circle cx="40" cy="40" r="8" fill="#a3e635" />
+            </svg>
+          </div>
+          <div id="s2-word" style="font-size:146px;font-weight:900;letter-spacing:-0.055em;color:#0a0b10;">
+            BeeTrace<span style="color:#fff;">.</span>
+          </div>
+          <div id="s2-sub" style="font-size:36px;font-weight:700;color:#1a2e05;">
+            Forensic clarity — not guesswork.
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3 (15.83 - 28.50s): Sample 2 Obsidian Node-Graph Pipeline + Forensic Plates -->
+      <div id="s3" class="scene bg-obsidian clip" data-start="15.83" data-duration="12.67" data-track-index="0">
+        <div id="s3-cam" class="cam" style="width:1700px;display:grid;grid-template-columns:1.12fr 0.88fr;gap:48px;align-items:center;">
+          <!-- Dark Forensic Pipeline Node Graph -->
+          <div id="s3-pipe" class="card-dark" style="padding:36px;position:relative;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;">
+              <div class="pill pill-dark">01 · Multi-Signal Pipeline</div>
+              <div style="font-size:18px;color:#94a3b8;font-weight:700;">LIVE ROUTING</div>
+            </div>
+            <div style="position:relative;display:grid;grid-template-columns:1fr 110px 1.2fr;gap:0;align-items:center;">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div class="s3-in pipe-node"><span>Image Stream</span><span class="tag">RGB</span></div>
+                <div class="s3-in pipe-node"><span>Audio Track</span><span class="tag">WAV</span></div>
+                <div class="s3-in pipe-node"><span>Video Frames</span><span class="tag">FPS</span></div>
+                <div class="s3-in pipe-node"><span>Lip-Sync Track</span><span class="tag">AV</span></div>
+              </div>
+              <!-- SVG Bezier Connector Curves -->
+              <svg viewBox="0 0 110 260" style="width:110px;height:260px;overflow:visible;">
+                <path class="s3-line" d="M 0 30 C 55 30, 55 130, 110 130" stroke="#a3e635" stroke-width="3" fill="none" stroke-dasharray="180" />
+                <path class="s3-line" d="M 0 96 C 55 96, 55 130, 110 130" stroke="#7c5cff" stroke-width="3" fill="none" stroke-dasharray="180" />
+                <path class="s3-line" d="M 0 164 C 55 164, 55 130, 110 130" stroke="#a3e635" stroke-width="3" fill="none" stroke-dasharray="180" />
+                <path class="s3-line" d="M 0 230 C 55 230, 55 130, 110 130" stroke="#7c5cff" stroke-width="3" fill="none" stroke-dasharray="180" />
+              </svg>
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div class="s3-eng pipe-node"><span>EfficientNet + ViT</span><span class="tag">GRAD-CAM</span></div>
+                <div class="s3-eng pipe-node"><span>2D-FFT &amp; ELA</span><span class="tag">SPECTRAL</span></div>
+                <div class="s3-eng pipe-node"><span>rPPG &amp; AV-Sync</span><span class="tag">PULSE</span></div>
+                <div class="s3-eng pipe-node hot"><span>Gemma 3 Vision</span><span class="tag">VERDICT</span></div>
+              </div>
+            </div>
+            <div style="margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:24px;color:#cbd5e1;font-weight:600;">Every pixel, pulse &amp; waveform cross-checked.</div>
+              <div style="font-size:20px;font-weight:800;color:var(--lime);">✓ EXPLAINABLE</div>
+            </div>
+          </div>
+          <!-- Zoomable Forensic Plates Render -->
+          <div>
+            <div class="media-frame" style="height:560px;border-color:#2e364f;" data-layout-allow-overflow>
+              <img id="s3-plates" src="assets/plates.jpg" alt="Forensic Analysis Plates" data-layout-allow-overflow />
+            </div>
+            <div style="margin-top:22px;display:flex;justify-content:space-between;color:#94a3b8;font-size:20px;font-weight:700;">
+              <span>FACE · HEATMAP</span>
+              <span>FFT · WAVEFORM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4 (28.50 - 38.99s): Sample 2 Dot-Matrix Scan Grid + Live Separation Metrics -->
+      <div id="s4" class="scene bg-studio clip" data-start="28.50" data-duration="10.49" data-track-index="0">
+        <div id="s4-cam" class="cam" style="width:1660px;display:grid;grid-template-columns:0.95fr 1.05fr;gap:64px;align-items:center;">
+          <!-- Left: Dot Matrix Visualizer -->
+          <div style="display:flex;flex-direction:column;gap:28px;">
+            <div class="pill">02 · Verified Separation</div>
+            <div class="h2">
+              Up to <span class="hl-box">79.3%</span><br />
+              fake signal lock.
+            </div>
+            <div id="s4-matrix" class="matrix-grid"></div>
+          </div>
+          <!-- Right: Live Metric Cards -->
+          <div style="display:flex;flex-direction:column;gap:22px;">
+            <div class="s4-card card-light" style="padding:30px 36px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:30px;font-weight:800;">Image Forensics</span>
+                <span style="font-size:26px;font-weight:800;color:#ef4444;">67.3% Fake</span>
+              </div>
+              <div class="bar-track"><div class="s4-bar bar-fill" style="width:67.3%;background:#ef4444;"></div></div>
+              <div style="font-size:20px;color:var(--muted);margin-top:8px;">Real baseline: 15.7% · Clear margin</div>
+            </div>
+            <div class="s4-card card-light" style="padding:30px 36px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:30px;font-weight:800;">Audio Spectral</span>
+                <span style="font-size:26px;font-weight:800;color:#ef4444;">79.3% Fake</span>
+              </div>
+              <div class="bar-track"><div class="s4-bar bar-fill" style="width:79.3%;background:var(--violet);"></div></div>
+              <div style="font-size:20px;color:var(--muted);margin-top:8px;">Real baseline: 5.0% · 15.8× separation</div>
+            </div>
+            <div class="s4-card card-light" style="padding:30px 36px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:30px;font-weight:800;">Video Frame + AV</span>
+                <span style="font-size:26px;font-weight:800;color:#ef4444;">71.2% Fake</span>
+              </div>
+              <div class="bar-track"><div class="s4-bar bar-fill" style="width:71.2%;background:#84cc16;"></div></div>
+              <div style="font-size:20px;color:var(--muted);margin-top:8px;">Real baseline: 27.0% · Temporal lip-lag check</div>
+            </div>
+          </div>
+        </div>
+        <div class="corner-meta">ZERO SERVER RETENTION</div>
+        <div class="footer-brand"><span class="dot"></span>BEETRACE</div>
+      </div>
+
+      <!-- SCENE 5 (38.99 - 49.55s): Macro X-Ray Honeybee Iris Reveal + Neural Pulses -->
+      <div id="s5" class="scene bg-studio clip" data-start="38.99" data-duration="10.56" data-track-index="0">
+        <div id="s5-cam" class="cam" style="width:1660px;display:grid;grid-template-columns:0.95fr 1.05fr;gap:60px;align-items:center;">
+          <div>
+            <div class="pill">03 · Interactive RL Core</div>
+            <h2 class="h2" style="margin-top:22px;">
+              12 Neurons.<br />
+              <span class="hl-box hl-violet" style="margin-top:12px;">36 Synapses.</span>
+            </h2>
+            <p style="font-size:30px;color:var(--muted);margin-top:26px;line-height:1.4;">
+              Inspect inside the X-ray honeybee brain — live 4 &rarr; 6 &rarr; 2 reinforcement learning with real-time +1 / -1 feedback.
+            </p>
+            <div style="display:flex;gap:16px;margin-top:30px;">
+              <div id="s5-rew" class="card-light" style="padding:16px 26px;font-size:24px;font-weight:800;color:var(--violet);">+1 Reward Dance</div>
+              <div class="card-light" style="padding:16px 26px;font-size:24px;font-weight:800;">X-Ray Carapace</div>
+            </div>
+          </div>
+          <div id="s5-stage" style="position:relative;height:660px;">
+            <div id="s5-imgA" class="media-frame" style="position:absolute;inset:0;"><img src="assets/bee_cover.jpg" alt="BeeTrace Mascot" /></div>
+            <div id="s5-imgB" class="media-frame" style="position:absolute;inset:0;"><img src="assets/bee_xray.jpg" alt="BeeTrace X-Ray RL Brain" /></div>
+            <svg id="s5-nn" viewBox="0 0 300 180" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;">
+              <circle class="nn-pulse" cx="95" cy="60" r="7" fill="#5b3bd1" />
+              <circle class="nn-pulse" cx="95" cy="95" r="7" fill="#5b3bd1" />
+              <circle class="nn-pulse" cx="95" cy="130" r="7" fill="#5b3bd1" />
+              <circle class="nn-pulse" cx="155" cy="70" r="8" fill="#84cc16" />
+              <circle class="nn-pulse" cx="155" cy="115" r="8" fill="#84cc16" />
+              <circle class="nn-pulse" cx="215" cy="92" r="10" fill="#a3e635" />
+            </svg>
+          </div>
+        </div>
+        <div class="footer-brand"><span class="dot"></span>BEETRACE</div>
+      </div>
+
+      <!-- SCENE 6 (49.55 - 54.24s): Sample 2 Rapid Audience Cadence -->
+      <div id="s6" class="scene bg-studio clip" data-start="49.55" data-duration="4.69" data-track-index="0">
+        <div id="s6-cam" class="cam" style="flex-direction:column;gap:34px;">
+          <div style="font-size:48px;font-weight:700;color:var(--muted);letter-spacing:-0.02em;">Built for</div>
+          <div style="position:relative;height:150px;width:100%;display:flex;align-items:center;justify-content:center;">
+            <div id="s6-w1" style="position:absolute;font-size:108px;"><span class="hl-box">Investigators</span></div>
+            <div id="s6-w2" style="position:absolute;font-size:108px;"><span class="hl-box hl-violet">Journalists</span></div>
+            <div id="s6-w3" style="position:absolute;font-size:108px;"><span class="hl-box">Security Teams</span></div>
+            <div id="s6-w4" style="position:absolute;font-size:108px;"><span class="hl-box hl-violet">Local &amp; Private</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 7 (54.24 - 60.00s): Finale Glass Shield Lockup + Light Sweep -->
+      <div id="s7" class="scene bg-studio clip" data-start="54.24" data-duration="5.76" data-track-index="0">
+        <div id="s7-cam" class="cam" style="flex-direction:column;">
+          <div id="s7-shield" class="media-frame" style="width:360px;height:360px;border-radius:42px;">
+            <img src="assets/bee_shield.jpg" alt="BeeTrace Shield" />
+          </div>
+          <div id="s7-brand" style="font-size:132px;font-weight:900;letter-spacing:-0.055em;margin-top:24px;">
+            BeeTrace<span style="color:var(--violet);">.</span>
+          </div>
+          <div id="s7-tag" style="font-size:34px;color:var(--muted);margin-top:10px;font-weight:600;">
+            Trust What You Verify
+          </div>
+        </div>
+        <div id="s7-sweep" class="sweep-band" data-layout-allow-overflow></div>
+      </div>
+    </div>
+
+    <script>
+      // Deterministic 12x6 dot-matrix scan grid (72 cells)
+      const matrixEl = document.getElementById("s4-matrix");
+      for (let i = 0; i < 72; i++) {
+        const cell = document.createElement("div");
+        cell.className = "m-cell";
+        matrixEl.appendChild(cell);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // SCENE 0 (0.00 - 5.29s): Hero Nano Banana Opener
+      tl.fromTo("#s0-hero", { scale: 1.08 }, { scale: 1.0, duration: 5.1, ease: "power2.out" }, 0);
+      tl.fromTo("#s0-copy", { yPercent: -50, x: -60, opacity: 0 }, { yPercent: -50, x: 0, opacity: 1, duration: 0.75, ease: "expo.out" }, 0.35);
+      tl.fromTo("#s0-scan", { y: 0, opacity: 0.9 }, { y: 780, opacity: 0.25, duration: 2.1, ease: "power1.inOut", repeat: 1, yoyo: true }, 0.5);
+      tl.to("#s0-cam", { opacity: 0, scale: 1.06, duration: 0.32, ease: "power2.in" }, 4.97);
+
+      // SCENE 1 (5.29 - 11.61s): Staccato Highlight Boxes on exact beats
+      tl.fromTo("#s1-a", { opacity: 0, scale: 0.86, y: 36 }, { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "expo.out" }, 5.29);
+      tl.to("#s1-a", { opacity: 0, x: -160, duration: 0.24, ease: "power3.in" }, 7.12);
+
+      tl.fromTo("#s1-b", { opacity: 0, x: 160, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: "expo.out" }, 7.41);
+      tl.to("#s1-b", { opacity: 0, y: 80, duration: 0.24, ease: "power3.in" }, 9.24);
+
+      tl.fromTo("#s1-c", { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 0.38, ease: "expo.out" }, 9.52);
+      tl.to("#s1-c", { scale: 1.05, duration: 1.2, ease: "power1.out" }, 9.95);
+      tl.to("#s1-cam", { opacity: 0, scale: 1.4, duration: 0.28, ease: "power4.in" }, 11.33);
+
+      // SCENE 2 (11.61 - 15.83s): Electric Lime Brand Flash
+      tl.fromTo("#s2-badge", { scale: 0.35, rotation: -18, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.52, ease: "back.out(1.8)" }, 11.61);
+      tl.fromTo("#s2-word", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 11.9);
+      tl.fromTo("#s2-sub", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 12.28);
+      tl.to("#s2-cam", { opacity: 0, scale: 0.9, duration: 0.3, ease: "power2.in" }, 15.53);
+
+      // SCENE 3 (15.83 - 28.50s): Obsidian Pipeline Node Graph + Plates
+      tl.fromTo("#s3-cam", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 15.83);
+      tl.fromTo("#s3 .s3-in", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.34, stagger: 0.14, ease: "power3.out" }, 16.25);
+      tl.fromTo("#s3 .s3-line", { strokeDashoffset: 180 }, { strokeDashoffset: 0, duration: 0.7, stagger: 0.12, ease: "power2.out" }, 16.8);
+      tl.fromTo("#s3 .s3-eng", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.36, stagger: 0.16, ease: "power3.out" }, 17.2);
+      // Zoom inspection across forensic plates
+      tl.fromTo("#s3-plates", { scale: 1.0 }, { scale: 1.42, x: -60, y: -35, duration: 2.0, ease: "power3.inOut" }, 19.8);
+      tl.to("#s3-plates", { scale: 1.46, x: 65, y: 40, duration: 2.0, ease: "power3.inOut" }, 22.4);
+      tl.to("#s3-plates", { scale: 1.0, x: 0, y: 0, duration: 1.2, ease: "expo.out" }, 25.0);
+      tl.to("#s3-cam", { opacity: 0, x: -120, duration: 0.32, ease: "power3.in" }, 28.18);
+
+      // SCENE 4 (28.50 - 38.99s): Dot-Matrix Scan Grid + Metric Surge
+      tl.fromTo("#s4-cam", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.48, ease: "expo.out" }, 28.50);
+      tl.to("#s4-matrix .m-cell", {
+        backgroundColor: (i) => (i % 7 === 0 ? "#5b3bd1" : i < 57 ? "#a3e635" : "#e5e8f0"),
+        scale: (i) => (i < 57 ? 1.04 : 1.0),
+        duration: 0.16,
+        stagger: { amount: 2.2, from: "start" },
+        ease: "power2.out"
+      }, 28.95);
+      tl.fromTo("#s4 .s4-card", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.2, ease: "power3.out" }, 29.2);
+      tl.fromTo("#s4 .s4-bar", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.9, stagger: 0.16, ease: "expo.out" }, 29.8);
+      // Keep Scene 4 alive with subtle matrix wave & metric spotlight pulse
+      tl.to("#s4-matrix .m-cell", { scale: 0.88, duration: 0.35, stagger: { amount: 1.6, from: "edges" }, yoyo: true, repeat: 1, ease: "sine.inOut" }, 32.0);
+      tl.to("#s4 .s4-card", { y: -8, duration: 0.45, stagger: 0.35, yoyo: true, repeat: 1, ease: "power2.inOut" }, 34.8);
+      tl.to("#s4-cam", { opacity: 0, scale: 1.06, duration: 0.3, ease: "power2.in" }, 38.69);
+
+      // SCENE 5 (38.99 - 49.55s): Macro X-Ray Honeybee Iris Wipe + Neural Pulse
+      tl.fromTo("#s5-cam", { opacity: 0, x: 90 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 38.99);
+      tl.fromTo("#s5-imgB", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(95% at 50% 50%)", duration: 0.9, ease: "expo.out" }, 41.2);
+      tl.to("#s5-stage", { scale: 1.12, duration: 1.8, ease: "power2.inOut" }, 42.4);
+      tl.to("#s5-nn", { opacity: 0.92, duration: 0.4 }, 42.6);
+      tl.fromTo("#s5 .nn-pulse", { scale: 0.7 }, { scale: 1.6, duration: 0.44, stagger: 0.1, repeat: 4, yoyo: true, ease: "power2.inOut" }, 42.8);
+      tl.to("#s5-rew", { scale: 1.14, duration: 0.25, yoyo: true, repeat: 1, ease: "back.out(2)" }, 44.5);
+      tl.to("#s5-cam", { opacity: 0, scale: 0.92, duration: 0.3, ease: "power2.in" }, 49.25);
+
+      // SCENE 6 (49.55 - 54.24s): Sample 2 Rapid Audience Cadence
+      tl.fromTo("#s6-w1", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.24, ease: "expo.out" }, 49.55);
+      tl.to("#s6-w1", { opacity: 0, y: -24, duration: 0.16, ease: "power2.in" }, 50.56);
+      tl.fromTo("#s6-w2", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.24, ease: "expo.out" }, 50.72);
+      tl.to("#s6-w2", { opacity: 0, y: -24, duration: 0.16, ease: "power2.in" }, 51.72);
+      tl.fromTo("#s6-w3", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.24, ease: "expo.out" }, 51.88);
+      tl.to("#s6-w3", { opacity: 0, y: -24, duration: 0.16, ease: "power2.in" }, 52.88);
+      tl.fromTo("#s6-w4", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.26, ease: "expo.out" }, 53.04);
+      tl.to("#s6-cam", { opacity: 0, duration: 0.24, ease: "power2.in" }, 54.0);
+
+      // SCENE 7 (54.24 - 60.00s): Finale Shield Lockup + Light Sweep
+      tl.fromTo("#s7-cam", { opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1, duration: 0.72, ease: "expo.out" }, 54.24);
+      tl.fromTo("#s7-shield", { y: 26 }, { y: 0, duration: 0.65, ease: "back.out(1.4)" }, 54.35);
+      tl.fromTo("#s7-brand", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 54.72);
+      tl.fromTo("#s7-tag", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 55.15);
+      tl.fromTo("#s7-sweep", { x: -1100 }, { x: 2300, duration: 1.5, ease: "power2.inOut" }, 56.2);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

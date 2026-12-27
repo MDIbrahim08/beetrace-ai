@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BeeTrace — Technical Project Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --lavender: #e7e3fb;
+      --pearl: #f7f5f8;
+      --violet: #5b3bd1;
+      --violet-soft: #cfc6f6;
+      --ink: #0d0b1a;
+      --muted: #4a4568;
+      --border: rgba(91, 59, 209, 0.16);
+    }
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: "Poppins", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 17mm 18mm 15mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      background: var(--pearl);
+    }
+    .orb-tr {
+      position: absolute;
+      top: -36mm;
+      right: -32mm;
+      width: 110mm;
+      height: 110mm;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(207, 198, 246, 0.55) 0%, rgba(231, 227, 251, 0) 70%);
+      pointer-events: none;
+    }
+    .orb-bl {
+      position: absolute;
+      bottom: -36mm;
+      left: -32mm;
+      width: 100mm;
+      height: 100mm;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(91, 59, 209, 0.14) 0%, rgba(231, 227, 251, 0) 70%);
+      pointer-events: none;
+    }
+    .callout {
+      border-left: 4px solid var(--violet);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 14px;
+      border-radius: 0 12px 12px 0;
+      margin: 8px 0 10px;
+      font-size: 9.5pt;
+      color: var(--ink);
+    }
+    .page:last-child { page-break-after: auto; }
+    .page.lavender { background: var(--lavender); }
+    .page.cover {
+      background: linear-gradient(165deg, #e7e3fb 0%, #f7f5f8 100%);
+      justify-content: space-between;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .topbar .tag {
+      color: var(--violet);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: var(--muted);
+    }
+    .sec-num {
+      font-size: 34pt;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--violet-soft);
+      letter-spacing: -0.04em;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 22pt;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    h2 {
+      font-size: 13pt;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      color: var(--ink);
+    }
+    p {
+      font-size: 10pt;
+      line-height: 1.58;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    ul {
+      padding-left: 16px;
+      margin-bottom: 10px;
+    }
+    li {
+      font-size: 9.8pt;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    strong { color: var(--ink); font-weight: 600; }
+    .card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 8px 0 10px;
+    }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .kpi .val {
+      font-size: 16pt;
+      font-weight: 800;
+      color: var(--violet);
+    }
+    .kpi .lbl {
+      font-size: 8.5pt;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 10px;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 9pt;
+    }
+    th {
+      background: #ece9fc;
+      color: var(--ink);
+      text-align: left;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 7px 10px;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(91, 59, 209, 0.08);
+    }
+    tr:last-child td { border-bottom: none; }
+    .img-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      margin: 8px 0 10px;
+    }
+    .img-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+    .pill {
+      display: inline-block;
+      background: #ece9fc;
+      color: var(--violet);
+      font-size: 8.5pt;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    .arch-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .arch-node {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .arch-node .t { font-size: 9.2pt; font-weight: 700; color: var(--ink); }
+    .arch-node .s { font-size: 7.8pt; color: var(--muted); margin-top: 3px; }
+    .arch-arr { font-size: 14pt; font-weight: 700; color: var(--violet); }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 8.6pt;
+      background: #ece9fc;
+      color: var(--violet);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: COVER -->
+  <section class="page cover">
+    <div class="orb-tr"></div>
+    <div class="orb-bl"></div>
+    <div style="position:relative;z-index:1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="pill">Chanakya University · BCA Project Report</span>
+        <span style="font-size:9.5pt;font-weight:600;color:var(--muted);">2026</span>
+      </div>
+      <div style="margin-top:11mm;">
+        <div style="font-size:10.5pt;font-weight:700;color:var(--violet);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">
+          BeeTrace Forensic Platform
+        </div>
+        <div style="font-size:34pt;font-weight:800;line-height:1.05;letter-spacing:-0.035em;color:var(--ink);">
+          See Through Every<br/>Synthetic Frame
+        </div>
+        <p style="font-size:11pt;margin-top:10px;max-width:148mm;">
+          A Multimodal Deepfake, Voice-Clone, and Media Provenance Investigator Powered by Hybrid Vision Transformers, Biological rPPG Signals, Google Gemma 3 Vision, and an Interactive 3D RL Bee Brain.
+        </p>
+      </div>
+    </div>
+
+    <div class="img-frame" style="max-height:126mm;position:relative;z-index:1;">
+      <img src="assets/cover.jpg" alt="BeeTrace 3D Honeybee and Optical Lens" style="height:124mm;object-fit:cover;" />
+    </div>
+
+    <div class="card" style="position:relative;z-index:1;margin-bottom:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;">
+      <div>
+        <div style="font-size:8pt;font-weight:600;color:var(--violet);text-transform:uppercase;letter-spacing:0.06em;">Submitted By</div>
+        <div style="font-size:12pt;font-weight:800;color:var(--ink);">Md Ibrahim</div>
+        <div style="font-size:9pt;color:var(--muted);">Reg. No: <strong>CU23BCA0035A</strong> &middot; Chanakya University</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:8.5pt;font-weight:600;color:var(--ink);">Deepfake Detector Pro (BeeTrace)</div>
+        <div style="font-size:8pt;color:var(--muted);">Python &middot; PyTorch &middot; React &middot; Three.js &middot; Gemma 3</div>
+        <div style="font-size:8pt;color:var(--violet);font-weight:600;margin-top:2px;">Page 1 of 10</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: EXECUTIVE SUMMARY & PROBLEM STATEMENT -->
+  <section class="page">
+    <div class="topbar">
+      <span class="tag">01 · Executive Summary</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">01</div>
+    <h1>The Synthetic Media Problem &amp; Solution</h1>
+    <p>
+      Generative AI has lowered the barrier to creating convincing synthetic faces, lip-synced videos, and 3-second voice clones. Bad actors exploit this capability in impersonation fraud, synthetic identity forgery, and social-engineering attacks—while traditional single-model detectors leave analysts with opaque probability scores that lack verifiable proof.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Why Existing Detectors Fail</h2>
+        <ul>
+          <li><strong>Single-Modality Blind Spots:</strong> Image-only classifiers miss voice cloning and lip-audio desynchronization in video.</li>
+          <li><strong>Opaque "Black-Box" Outputs:</strong> Returning a bare number (e.g., <em>"72% Fake"</em>) gives investigators no clue which region or signal triggered the alert.</li>
+          <li><strong>Compression Fragility:</strong> Social-media re-encoding destroys naive pixel-level artifacts unless frequency and biological cues are fused.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>The BeeTrace Approach</h2>
+        <ul>
+          <li><strong>Four Forensic Dimensions:</strong> Combines Spatial Vision, 2D-FFT/ELA Frequency &amp; Tampering, Biological rPPG/AV-Sync, and Spectral Audio.</li>
+          <li><strong>Visual Proof First:</strong> Every scan returns Face Crops, Grad-CAM heatmaps, DCT frequency spectra, and ELA splicing maps.</li>
+          <li><strong>Human-Centered Framing:</strong> Presents scores as automated screening estimates alongside grounded Gemma 3 Vision &amp; Groq explanations.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="kpi">
+        <div class="val">4</div>
+        <div class="lbl">Media Modalities (Image, Video, Audio, Live Mic/Cam)</div>
+      </div>
+      <div class="kpi">
+        <div class="val">12</div>
+        <div class="lbl">Real-Time RL Neurons in the 3D Bee Brain</div>
+      </div>
+      <div class="kpi">
+        <div class="val">0 B</div>
+        <div class="lbl">Server Media Retention (Temp-Only Processing)</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:4px;">
+      <h2>Key Design Principles</h2>
+      <p style="margin-bottom:0;">
+        BeeTrace is engineered for public-market readiness: uploaded media is decoded in temporary storage and immediately deleted in a <code>finally</code> block after inference, while user chat history and scan cards persist privately inside the browser's <code>localStorage</code> with one-click JSON export and storage reset.
+      </p>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 2 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 3: SYSTEM ARCHITECTURE -->
+  <section class="page lavender">
+    <div class="topbar">
+      <span class="tag">02 · System Architecture</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">02</div>
+    <h1>End-to-End Platform Architecture</h1>
+    <p>
+      BeeTrace pairs a lightweight, zero-retention Python inference backend (<code>src/web/server.py</code>) with a modern React + TypeScript + Three.js frontend (<code>frontend/src/</code>) styled with Apple-inspired Liquid Glass controls.
+    </p>
+
+    <div class="arch-box">
+      <div class="arch-node">
+        <div class="t">React + Three.js UI</div>
+        <div class="s">AIComposer, Media Previews, 3D Bee RL HUD</div>
+      </div>
+      <div class="arch-arr">&rarr;</div>
+      <div class="arch-node">
+        <div class="t">HTTP API Gateway</div>
+        <div class="s">ThreadingHTTPServer (50 MB cap, path guards)</div>
+      </div>
+      <div class="arch-arr">&rarr;</div>
+      <div class="arch-node">
+        <div class="t">Forensic Engines</div>
+        <div class="s">Vision, FFT, ELA, rPPG, Spectral Audio, AV-Sync</div>
+      </div>
+      <div class="arch-arr">&rarr;</div>
+      <div class="arch-node">
+        <div class="t">LLM Analysts</div>
+        <div class="s">Gemma 3 27B Vision &amp; Groq Grounded Q&amp;A</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Primary Module(s)</th>
+          <th>Core Responsibility</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Frontend UI</strong></td>
+          <td><code>App.tsx</code>, <code>ai-composer.tsx</code></td>
+          <td>File upload, 3s WAV mic capture + speech transcription, webcam snapshot, chat feed, media players.</td>
+        </tr>
+        <tr>
+          <td><strong>3D &amp; RL Agent</strong></td>
+          <td><code>BeeCanvas.tsx</code>, <code>beeBrainRL.ts</code></td>
+          <td>Scroll-driven 3D honeybee, 12-neuron RL brain, X-ray carapace toggle, synthesized wing-buzz audio.</td>
+        </tr>
+        <tr>
+          <td><strong>Web Server</strong></td>
+          <td><code>src/web/server.py</code></td>
+          <td>Serves <code>frontend/dist</code>, <code>/samples/*</code>, <code>/api/analyze</code> (including animated video GIFs), and <code>/api/chat</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Visual Forensics</strong></td>
+          <td><code>visual_detector.py</code>, <code>gradcam.py</code></td>
+          <td><code>HybridForensicNet</code> inference, face extraction, and Grad-CAM spatial attention overlays.</td>
+        </tr>
+        <tr>
+          <td><strong>Signal &amp; Audio</strong></td>
+          <td><code>rppg_estimator.py</code>, <code>spectral_detector.py</code></td>
+          <td>Skin blood-flow pulse, 2D-FFT spectra, ELA splicing, audio vocoder roll-off, AV lip-sync lag.</td>
+        </tr>
+        <tr>
+          <td><strong>Explainability</strong></td>
+          <td><code>llm_analyst.py</code>, <code>forensic_report.py</code></td>
+          <td>Gemma 3 Vision inspection, Groq Q&amp;A, 5-axis radar scoring, and PDF forensic report export.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card">
+      <h2>API Endpoints</h2>
+      <ul>
+        <li><code>POST /api/analyze</code> — Accepts base64 media or <code>demo_key</code>; returns verdict, risk %, 4 base64 visual maps, animated video GIF preview, audio URL, and PDF bytes.</li>
+        <li><code>POST /api/chat</code> — Grounded follow-up Q&amp;A bound strictly to the active scan's measured signals.</li>
+        <li><code>GET /samples/&lt;file&gt;</code> — Serves offline demo images, WAV audio, and AVI video tracks with <code>realpath</code> traversal protection.</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 3 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 4: VISUAL & SPATIAL FORENSICS -->
+  <section class="page">
+    <div class="topbar">
+      <span class="tag">03 · Visual Forensics</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">03</div>
+    <h1>HybridForensicNet &amp; Grad-CAM Attention</h1>
+    <p>
+      To capture both fine-grained local pixel anomalies and global facial inconsistencies, BeeTrace's visual pipeline fuses convolutional and transformer representations inside <code>HybridForensicNet</code>.
+    </p>
+
+    <div class="img-frame">
+      <img src="assets/plates.jpg" alt="Forensic Glassmorphic Plates" style="height:68mm;object-fit:cover;" />
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Dual-Branch Vision Architecture</h2>
+        <ul>
+          <li><strong>EfficientNetV2-S Branch:</strong> Extracts high-resolution local skin micro-textures, blending seams, and upsampling noise patterns.</li>
+          <li><strong>ViT-B/16 Branch:</strong> Evaluates long-range facial symmetry, eye-gaze alignment, and structural coherence across 16&times;16 image patches.</li>
+          <li><strong>Face Localization:</strong> <code>FaceExtractor</code> crops aligned 224&times;224 facial regions and extracts forehead/cheek ROIs for downstream biological checks.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Explainable Grad-CAM Heatmaps</h2>
+        <ul>
+          <li><strong>Visual Transparency:</strong> <code>ForensicGradCAM</code> projects class-discriminative gradients back onto the cropped face.</li>
+          <li><strong>Investigator Verification:</strong> Highlights whether the model focused on authentic facial landmarks (mouth edges, nose bridge, eye rims) rather than background noise.</li>
+          <li><strong>Frame-Level Video Scoring:</strong> Samples video frames uniformly to identify peak temporal anomaly windows (e.g., <code>t=1.40s</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 4 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 5: FREQUENCY & METADATA FORENSICS -->
+  <section class="page lavender">
+    <div class="topbar">
+      <span class="tag">04 · Frequency &amp; Tampering</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">04</div>
+    <h1>2D-FFT Spectral Analysis &amp; ELA Splicing</h1>
+    <p>
+      Even when a synthetic portrait looks smooth to the human eye, generative upsampling (transposed convolutions and diffusion decoders) leaves mathematical fingerprints in the frequency domain and JPEG compression grid.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>2D-FFT / DCT Frequency Analysis</h2>
+        <p>
+          <code>FrequencyAnalyzer</code> computes the 2D Discrete Fourier Transform of the facial region and measures radial high-frequency energy ratios alongside periodic spectral spikes.
+        </p>
+        <ul>
+          <li><strong>Natural Camera Optics:</strong> Follow a smooth <code>1/f</code> spectral roll-off.</li>
+          <li><strong>GAN / Diffusion Artifacts:</strong> Exhibit elevated high-frequency energy and periodic grid spikes (e.g., spike score <code>26.21</code> on synthetic samples vs. <code>12.64</code> on authentic).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Error Level Analysis (ELA) &amp; Provenance</h2>
+        <p>
+          <code>analyze_metadata_and_ela</code> re-saves the image at a calibrated JPEG quality level and computes the absolute pixel residual map.
+        </p>
+        <ul>
+          <li><strong>Spliced Regions:</strong> Newly pasted faces compress at a different rate than the original background, lighting up in the ELA residual map.</li>
+          <li><strong>EXIF &amp; C2PA Audit:</strong> Checks for camera Maker/Model EXIF tags and C2PA Content Credentials to flag stripped provenance.</li>
+        </ul>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Forensic Plate</th>
+          <th>Signal Measured</th>
+          <th>Authentic Indicator</th>
+          <th>Synthetic Indicator</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Face Crop</strong></td>
+          <td>224&times;224 aligned facial ROI</td>
+          <td>Natural skin pore texture</td>
+          <td>Over-smoothed skin or boundary halo</td>
+        </tr>
+        <tr>
+          <td><strong>Grad-CAM</strong></td>
+          <td>Model spatial attention</td>
+          <td>Low diffuse activation</td>
+          <td>Hotspots on mouth, eyes, or jaw seam</td>
+        </tr>
+        <tr>
+          <td><strong>DCT / 2D-FFT</strong></td>
+          <td>Radial spectral energy</td>
+          <td>Smooth <code>1/f</code> decay</td>
+          <td>Periodic checkerboard spikes</td>
+        </tr>
+        <tr>
+          <td><strong>ELA Splicing</strong></td>
+          <td>Compression error delta</td>
+          <td>Uniform residual noise</td>
+          <td>Bright differential edges around face</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 5 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 6: BIOLOGICAL & AUDIO-VISUAL FORENSICS -->
+  <section class="page">
+    <div class="topbar">
+      <span class="tag">05 · Biological &amp; Audio Signals</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">05</div>
+    <h1>rPPG Heartbeat, Spectral Audio &amp; AV Lip-Sync</h1>
+    <p>
+      Video and voice deepfakes are most vulnerable across time and biology. BeeTrace measures physiological perfusion, vocal harmonics, and phoneme-viseme timing in parallel.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Biological rPPG &amp; Blink Dynamics</h2>
+        <ul>
+          <li><strong>Remote Photoplethysmography:</strong> Hemoglobin absorbs green light most strongly. <code>RPPGEstimator</code> tracks subtle green-channel oscillations across forehead and cheek ROIs to estimate cardiac BVP waveforms and BPM.</li>
+          <li><strong>Blink Cadence:</strong> Monitors eye openness ratios across frames; rigid face-swap models frequently produce unnatural or zero blinks.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Spectral Audio &amp; Live Mic</h2>
+        <ul>
+          <li><strong>Vocoder Roll-Off:</strong> <code>SpectralAudioDetector</code> checks high-frequency harmonic preservation (<code>HF ratio</code>), spectral flatness, and prosodic coefficient of variation (<code>CV</code>).</li>
+          <li><strong>Live 3s Mic Capture:</strong> Encodes 16 kHz mono PCM WAV directly in the browser with real-time <code>SpeechRecognition</code> transcription.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Audio-Visual Lip-Sync Cross-Correlation (AV-Sync)</h2>
+      <p style="margin-bottom:4px;">
+        <code>AVSyncAnalyzer</code> correlates the speaker's frame-by-frame mouth aperture series against the short-time energy envelope of the audio track:
+      </p>
+      <ul>
+        <li><strong>Authentic Video:</strong> High cross-correlation (<code>0.99</code>) and near-zero lag (<code>+0 ms</code>).</li>
+        <li><strong>Lip-Synced Deepfake:</strong> Low cross-correlation (<code>0.02</code>) with measurable audio-visual lag (e.g., <code>-160 ms</code>).</li>
+      </ul>
+    </div>
+
+    <div class="card" style="padding:10px 14px;">
+      <div style="font-size:9pt;font-weight:700;color:var(--ink);margin-bottom:4px;">Biological rPPG vs. Lip-Sync Energy Envelope</div>
+      <svg viewBox="0 0 640 96" style="width:100%;height:26mm;">
+        <path d="M10 56 Q45 18 80 56 T150 56 T220 56 T290 56 T360 56 T430 56 T500 56 T570 56 T630 56" fill="none" stroke="#5b3bd1" stroke-width="2.6"/>
+        <path d="M10 62 Q55 34 100 62 T190 62 T280 62 T370 62 T460 62 T550 62 T630 62" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="14" y="16" font-size="10" fill="#5b3bd1" font-weight="600">— rPPG Green-Channel Pulse</text>
+        <text x="210" y="16" font-size="10" fill="#10b981" font-weight="600">-- Audio Speech Envelope</text>
+      </svg>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 6 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 7: GOOGLE GEMMA 3 VISION & GROUNDED LLM ANALYST -->
+  <section class="page lavender">
+    <div class="topbar">
+      <span class="tag">06 · Grounded AI Analysts</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">06</div>
+    <h1>Google Gemma 3 Vision &amp; Anti-Hallucination Guardrails</h1>
+    <p>
+      Raw forensic metrics can overwhelm non-technical users. BeeTrace pairs deterministic signal measurement with multimodal LLM explanation—enforcing strict grounding rules so the AI never invents metrics.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Google Gemma 3 27B Vision</h2>
+        <p>
+          For uploaded images, <code>inspect_image_with_gemma</code> in <code>llm_analyst.py</code> sends the image alongside the deterministic verdict and risk score to <code>google/gemma-3-27b-it</code> via OpenRouter.
+        </p>
+        <ul>
+          <li>Inspects lighting consistency, skin texture, hair boundaries, and background distortions.</li>
+          <li>Appends a concise plain-English visual review directly below the deterministic screening note.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Groq Grounded Forensic Chat</h2>
+        <p>
+          Follow-up questions hit <code>/api/chat</code>, powered by Groq (with OpenRouter fallback). The system prompt binds every answer to <code>active_scan</code>:
+        </p>
+        <ul>
+          <li>Strictly prohibits inventing BPM, filenames, or confidence values not present in the scan payload.</li>
+          <li>Explicitly clarifies that automated scores are screening estimates, not legal proof.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Grounding Verification</h2>
+      <p style="margin-bottom:0;">
+        During end-to-end testing on <code>deepfake_video.avi</code> (71.2% risk), querying <code>/api/chat</code> returned: <em>"Risk estimate: 71.2% · Screening verdict: POTENTIAL MANIPULATION SIGNAL – REVIEW REQUIRED. This figure is an automated screening estimate and does not constitute a definitive determination of authenticity."</em>—confirming zero metric hallucination.
+      </p>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 7 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 8: INTERACTIVE 3D BEE & RL NEURAL BRAIN -->
+  <section class="page">
+    <div class="topbar">
+      <span class="tag">07 · 3D Bee &amp; RL Neural Brain</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">07</div>
+    <h1>Interactive 3D Bee &amp; 12-Neuron RL Brain</h1>
+    <p>
+      To make forensic inspection engaging and intuitive, BeeTrace features a scroll-driven Three.js 3D honeybee (<code>BeeCanvas.tsx</code>) housing a real-time <strong>Reinforcement Learning Neural Network</strong> (<code>beeBrainRL.ts</code>).
+    </p>
+
+    <div class="img-frame">
+      <img src="assets/xray.jpg" alt="3D Bee X-Ray Neural Brain" style="height:76mm;object-fit:cover;" />
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>4 &rarr; 6 &rarr; 2 Neural Architecture</h2>
+        <ul>
+          <li><strong>12 Neurons Total:</strong> 4 sensory inputs (<code>Spatial</code>, <code>Frequency</code>, <code>Temporal</code>, <code>Provenance</code>) &rarr; 6 <code>tanh</code> hidden neurons &rarr; 2 <code>softmax</code> outputs (<code>Authentic</code> vs. <code>Synthetic</code>).</li>
+          <li><strong>36 Live Synapses:</strong> Rendered in 3D inside the bee's thorax via <code>THREE.LineSegments</code> and mirrored in the <code>BeeBrainHUD</code> SVG.</li>
+          <li><strong>Online RL Updates:</strong> Clicking <code>+1 Reward</code> or <code>-1 Penalize</code> updates weights via policy-gradient / TD error and adapts &epsilon;-greedy exploration.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Real-Time Play &amp; Sound</h2>
+        <ul>
+          <li><strong>X-Ray Toggle:</strong> Bee stays in its solid natural colors by default; toggling <code>X-Ray</code> reveals the glowing 3D brain inside.</li>
+          <li><strong>3D Physics:</strong> Hover to steer curiosity, click &amp; drag to spin/move with spring-back recovery, or click the bee to trigger a barrel-roll waggle dance &amp; spark burst.</li>
+          <li><strong>Web Audio Wing-Buzz:</strong> Synthesizes a stereo-panned 185 Hz + 370 Hz bee buzz with a 22 Hz flutter LFO while analyzing.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 8 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 9: VERIFIED RESULTS & PRODUCTION HARDENING -->
+  <section class="page lavender">
+    <div class="topbar">
+      <span class="tag">08 · Verification &amp; Hardening</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">08</div>
+    <h1>Verified Test Results &amp; Public-Market Hardening</h1>
+    <p>
+      Every demo modality was tested end-to-end against the live server at <code>http://127.0.0.1:8502</code>, confirming clear separation between authentic and synthetic samples alongside production-grade error handling.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Sample Key</th>
+          <th>HTTP</th>
+          <th>Risk %</th>
+          <th>Verdict Band</th>
+          <th>Key Measured Signal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>real_image</code></td>
+          <td>200</td>
+          <td><strong>15.7%</strong></td>
+          <td>NO STRONG SIGNAL</td>
+          <td>CNN 33.5% | ViT 8.5% | Spike 12.64</td>
+        </tr>
+        <tr>
+          <td><code>fake_image</code></td>
+          <td>200</td>
+          <td><strong>67.3%</strong></td>
+          <td>POTENTIAL MANIPULATION</td>
+          <td>CNN 72.3% | ViT 66.6% | FFT Spike 26.21</td>
+        </tr>
+        <tr>
+          <td><code>real_audio</code></td>
+          <td>200</td>
+          <td><strong>5.0%</strong></td>
+          <td>NO STRONG SIGNAL</td>
+          <td>HF ratio 0.983 | Prosody CV 0.62</td>
+        </tr>
+        <tr>
+          <td><code>fake_audio</code></td>
+          <td>200</td>
+          <td><strong>79.3%</strong></td>
+          <td>POTENTIAL MANIPULATION</td>
+          <td>Vocoder HF roll-off 0.000 | CV 4.19</td>
+        </tr>
+        <tr>
+          <td><code>real_video</code></td>
+          <td>200</td>
+          <td><strong>27.0%</strong></td>
+          <td>NO STRONG SIGNAL</td>
+          <td>AV-Sync r=0.99 | Lag +0 ms | GIF preview</td>
+        </tr>
+        <tr>
+          <td><code>fake_video</code></td>
+          <td>200</td>
+          <td><strong>71.2%</strong></td>
+          <td>POTENTIAL MANIPULATION</td>
+          <td>AV-Sync r=0.02 | Lag -160 ms | GIF preview</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card">
+      <h2>Production Security &amp; Stability Fixes</h2>
+      <ul>
+        <li><strong>Payload &amp; Input Guards:</strong> Enforced a <code>50 MB</code> max upload limit (<code>413</code>), base64 validation (<code>400</code>), and structured JSON error handling across all POST routes.</li>
+        <li><strong>Path &amp; Header Security:</strong> Added <code>os.path.realpath</code> containment checks on <code>/samples/</code> plus <code>X-Content-Type-Options: nosniff</code> and <code>Referrer-Policy</code> headers.</li>
+        <li><strong>Frontend Resource Cleanup:</strong> Guaranteed webcam track release in <code>finally</code>, closed <code>AudioContext</code> after mic capture, and disposed Three.js <code>PMREMGenerator</code> on unmount.</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 9 of 10</span>
+    </div>
+  </section>
+
+  <!-- PAGE 10: CONCLUSION & FUTURE ROADMAP -->
+  <section class="page">
+    <div class="topbar">
+      <span class="tag">09 · Conclusion &amp; Roadmap</span>
+      <span>BeeTrace Project Report</span>
+    </div>
+    <div class="sec-num">09</div>
+    <h1>Limitations, Ethics &amp; Future Roadmap</h1>
+    <p>
+      BeeTrace demonstrates that deepfake detection does not have to be an opaque guessing game. By uniting spatial vision, spectral frequency, biological perfusion, and grounded LLM reasoning behind an interactive 3D interface, investigators gain actionable evidence rather than blind scores.
+    </p>
+
+    <div class="img-frame">
+      <img src="assets/shield.jpg" alt="BeeTrace Honeybee Trust Shield" style="height:68mm;object-fit:cover;" />
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Scope &amp; Honest Limitations</h2>
+        <ul>
+          <li><strong>Screening Estimate Only:</strong> Automated scores assist human analysts and are never presented as standalone legal proof.</li>
+          <li><strong>CPU Benchmark Latency:</strong> Batch benchmark sweeps (<code>/api/benchmark</code>) are compute-intensive on CPU (&gt;30s) and should run asynchronously or on GPU in production.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Future Roadmap</h2>
+        <ul>
+          <li><strong>GPU Inference Queue:</strong> Offload batch video &amp; benchmark workloads to dedicated GPU workers.</li>
+          <li><strong>Live WebRTC Call Guard:</strong> Real-time browser extension for Zoom/Meet/Teams deepfake &amp; voice-clone alerts.</li>
+          <li><strong>Full C2PA Verification:</strong> Cryptographic hardware-signature validation for verified camera provenance.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Md Ibrahim (CU23BCA0035A) &middot; Chanakya University</span>
+      <span>Page 10 of 10</span>
+    </div>
+  </section>
+
+</body>
+</html>
+

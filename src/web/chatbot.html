@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deepfake Detector Pro â€” AI Forensic Chatbot</title>
+  <link rel="stylesheet" href="/assets/gesture_hud.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js">async function handleDropSamplePayload(src, title, filename) {
+  try {
+    const res = await fetch(src);
+    const blob = await res.blob();
+    const b64 = await toBase64(blob);
+    await processMediaRequest({ file_b64: b64, filename: filename || "sample.jpg" }, "ðŸ” Forensic Sample: " + (title || filename));
+  } catch (err) {
+    alert("Failed to load sample: " + err.message);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".forensic-card[data-gesture-sample]").forEach((card) => {
+    card.setAttribute("draggable", "true");
+    card.style.cursor = "pointer";
+    card.addEventListener("click", () => {
+      handleDropSamplePayload(card.dataset.src, card.dataset.title, card.dataset.filename);
+    });
+    card.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("application/x-forensic-sample", JSON.stringify({
+        src: card.dataset.src,
+        title: card.dataset.title,
+        filename: card.dataset.filename,
+      }));
+    });
+  });
+  const dz = document.getElementById("gestureDropZone");
+  if (dz) {
+    dz.addEventListener("dragover", (e) => e.preventDefault());
+    dz.addEventListener("drop", (e) => {
+      const raw = e.dataTransfer?.getData("application/x-forensic-sample");
+      if (raw) {
+        e.preventDefault();
+        e.stopPropagation();
+        const s = JSON.parse(raw);
+        handleDropSamplePayload(s.src, s.title, s.filename);
+      }
+    }, true);
+  }
+});
+
+</script>
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --sidebar: #111113;
+      --card: #16161a;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f4f4f4;
+      --muted: #8a8a8a;
+      --accent: #7c5cff;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0b0b0b;
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: #0b0b0b;
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: var(--accent);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .pill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pill-blue {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    .header-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .header-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    aside {
+      width: 280px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+      aside {
+        display: none;
+      }
+    }
+
+    .aside-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0.6rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .new-chat-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      cursor: pointer;
+    }
+
+    .history-item:hover,
+    .history-item.active {
+      border-color: var(--accent);
+    }
+
+    .history-item .h-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item .h-meta {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.2rem;
+    }
+
+    .tag-real {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .tag-fake {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .storage-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .storage-actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .mini-btn {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .mini-btn.danger:hover {
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 6%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .welcome-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .welcome-card h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.3rem;
+    }
+
+    .welcome-card p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip {
+      background: rgba(91, 59, 209, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.42rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 840px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px 14px 2px 14px;
+      padding: 0.75rem 1.05rem;
+      max-width: 75%;
+      font-size: 0.93rem;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 14px 2px;
+      padding: 1rem 1.2rem;
+      width: 100%;
+      font-size: 0.92rem;
+    }
+
+    .bot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .verdict-box {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.7rem;
+    }
+
+    .v-fake {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+    }
+
+    .v-real {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid var(--success);
+      color: #6ee7b7;
+    }
+
+    .playbook-box {
+      background: rgba(15, 23, 42, 0.8);
+      border-left: 3px solid var(--accent);
+      padding: 0.55rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .playbook-box.sev-CRITICAL {
+      border-left-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .playbook-box.sev-ELEVATED {
+      border-left-color: var(--warn);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .scan-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 0.8rem;
+    }
+
+    @media (max-width: 700px) {
+      .scan-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ev-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .ev-list li {
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-box {
+      background: #091020;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      margin-top: 0.85rem;
+      height: 145px;
+    }
+
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+
+    .thumb-strip div {
+      background: #091020;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem;
+      text-align: center;
+    }
+
+    .thumb-strip span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .thumb-strip img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .composer-wrap {
+      border-top: 1px solid var(--border);
+      background: #0b0b0b;
+      padding: 0.9rem 6%;
+      flex-shrink: 0;
+    }
+
+    .composer-box {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .attached-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.83rem;
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .attach-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .attach-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .attach-btn.recording {
+      border-color: var(--danger);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #04101f;
+      border: none;
+      padding: 0.75rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .drag-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.85);
+      border: 3px dashed var(--accent);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Benchmarks Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0 1.4rem;
+      font-size: 0.85rem;
+    }
+
+    th,
+    td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--accent);
+    }
+
+    @property --beam-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes beamSpin {
+      to {
+        --beam-angle: 360deg;
+      }
+    }
+
+    @keyframes beeFloat {
+
+      0%,
+      100% {
+        transform: translateY(0px) rotate(-2deg);
+      }
+
+      50% {
+        transform: translateY(-7px) rotate(2deg);
+      }
+    }
+
+    .composer-beam-wrap {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 1px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    .composer-beam-wrap .composer-box {
+      background: #16161a;
+      border-radius: 21px;
+      padding: 12px 14px;
+      position: relative;
+    }
+
+    .beam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #d4d4d8;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .beam-chip:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .beam-send {
+      margin-left: auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f4f4;
+      border: none;
+      color: #0b0b0b;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .beam-send:hover {
+      transform: scale(1.06);
+    }
+
+    .features-popover {
+      display: none;
+      position: absolute;
+      left: 12px;
+      bottom: 48px;
+      z-index: 40;
+      width: 230px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(91, 59, 209, 0.18);
+      box-shadow: 0 16px 40px rgba(91, 59, 209, 0.18);
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .features-popover.open {
+      display: flex;
+    }
+
+    .features-popover button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #0d0b1a;
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .features-popover button:hover {
+      background: rgba(91, 59, 209, 0.1);
+      color: #5b3bd1;
+    }
+
+    .bee-mascot-float {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.65rem;
+      animation: beeFloat 3.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand" style="display:flex;align-items:center;gap:10px;">
+      <img src="/assets/bee_logo.jpg" alt="BeeTrace" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(91,59,209,0.38);" />
+      <span>BEETRACE</span>
+      <span style="font-wei‘    ó~„]S~„]ó~„]V –––       @ ƒÊ  #r         ÏH #r     A s h o t _ 2 _ 1 7 9 6 3 7 9 6 A 3 7 0 3 1 . j p g             Â     ó~„]]~„]ó~„]] –––       @ :Ë  G         ýH G     A s h o t _ 2 _ 1 7 9 6 3 7 9 6 A 5 6 7 3 2 . j p g             Î    ó~„]o~„]ó~„]d –––       @ ªS  `r         kI `r     A s h o t _ 3 _ 1 7 9 6 3 7 9 6 A 8 9 0 0 4 . j p g             vV    ó~„]W~„]ó~„]Â –––       @ F_  
+         
+I 
+     A s h o t _ 4 _ 1 7 9 6 3 7 9 6 A 4 4 5 8 9 . j p g             ¼~    ô~„]U~„]ô~„] –––       @ e  "‹
+         I "‹
+     A s h o t _ 5 _ 1 7 9 6 3 7 9 6 A 4 0 2 3 6 . j p g             .ã    ô~„]a~„]ô~„] –––       @ ie  ^‰	         –I ^‰	     A s h o t _ 5 _ 1 7 9 6 3 7 9 6 A 6 1 2 6 6 . j p g             …¶²    ó~„]S~„]ó~„]V –––       À C  #r         ÏH #r     Á f r a m e _ 1 . j p g         …XÕ    ó~„]]~„]ó~„]] –––       À ÿC  G         ýH G     Á f r a m e _ 2 . j p g         …|\    ó~„]o~„]ó~„]d –––       À D  `r         kI `r     Á f r a m e _ 3 . j p g         …$    ó~„]W~„]ó~„]Â –––       À ÿD  
+         
+I 
+     Á f r a m e _ 4 . j p g         …Ç    ô~„]U~„]ô~„] –––       À E  "‹
+         I "‹
+     Á f r a m e _ 5 . j p g         …þ¨    ô~„]a~„]ô~„] –––       À ÿE  ^‰	         –I ^‰	     Á f r a m e _ 6 . j p g         …·Ì    „]„]„]9 –––       À [š  ª‘         ÁH ª‘     Á f r a m e _ t a l l . j p g   …‡Ü    xŠ„]½Š„]½Š„]d –––       À ªƒ  r2         F r2     Á h e r o _ e y e _ r e f e r e Á n c e . p n g                 …#P    Re‡]¬e‡]¬e‡]¸ –––       À \È  Ï          Žo Ï      Á g e s t u r e _ h u d . c s s …æ    ae‡]\™ˆ]\™ˆ]c –––       À uö  F          Úo F      Á g e s t u r e _ c o n t r o l Á . j s                         …;    ™œˆ]†œˆ]™œˆ]Á –––       À ÚË  ~è         Ûo ~è     Á c o m p _ s 3 . j p g         …¥Ž    ®œˆ]œˆ]®œˆ]€ –––       À ZË  ¦Ç	         Þo ¦Ç	     Á c o m p _ s 2 . j p g         …­”    Îœˆ]›œˆ]Îœˆ] –––       À e  ®         ão ®     Á c o m p _ h e r o . j p g     …¦P    §ˆŽ]ˆŽ]§ˆŽ]/ –––       À Û+  8^         æo 8^     Á b e e _ l o g o . j p g                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       """LLM Forensic Analyst powered by Groq and OpenRouter (Gemma) with automatic fallback."""
+
+import os
+from typing import Dict, List, Tuple
+import requests
+
+try:
+    from dotenv import load_dotenv
+    _ENV_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
+    load_dotenv(_ENV_PATH)
+except ImportError:
+    pass
+
+
+def _build_prompt(
+    filename: str,
+    media_type: str,
+    verdict_label: str,
+    risk_pct: float,
+    radar_scores: Dict[str, float],
+    evidence_notes: List[str],
+) -> str:
+    radar_str = ", ".join(f"{k}: {v}%" for k, v in radar_scores.items())
+    notes_str = "\n".join(f"- {n}" for n in evidence_notes[:6])
+    return (
+        "You are a senior digital forensics & cybersecurity analyst. "
+        "Write a concise, objective 3-sentence executive summary explaining this deepfake analysis result. "
+        "STRICT GROUNDING RULE: Only cite numbers, filenames, and findings explicitly listed below. "
+        "Do NOT invent, extrapolate, or guess any metric, BPM, or signal that is not explicitly present. "
+        "Treat the score and label only as an automated screening estimate, never as proof that the media is authentic or manipulated. "
+        "A real original recording may receive a false positive; do not contradict a user's claim that they recorded it based only on this score. "
+        "Explain that source comparison and human review are needed when the signals conflict with the user's knowledge.\n\n"
+        f"File: {filename} ({media_type})\n"
+        f"Automated screening band (estimate only): {verdict_label} (Estimated manipulation risk: {risk_pct}%)\n"
+        f"5-Axis Forensic Radar: {radar_str}\n"
+        f"Measured Technical Signals:\n{notes_str}"
+    )
+
+
+def generate_forensic_narrative(
+    filename: str,
+    media_type: str,
+    verdict_label: str,
+    risk_pct: float,
+    radar_scores: Dict[str, float],
+    evidence_notes: List[str],
+) -> Tuple[str, str]:
+    """Return (narrative_text, provider_name) using Groq primary and OpenRouter Gemma fallback."""
+    prompt = _build_prompt(filename, media_type, verdict_label, risk_pct, radar_scores, evidence_notes)
+
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+    if groq_key:
+        try:
+            resp = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                json={
+                    "model": groq_model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 550,
+                    "temperature": 0.0,
+                },
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                msg = resp.json()["choices"][0]["message"]
+                text = (msg.get("content") or "").strip()
+                if text:
+                    return text, f"Groq ({groq_model})"
+        except Exception:
+            pass
+
+    or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    or_model = os.getenv("OPENROUTER_MODEL", "google/gemma-3-27b-it").strip()
+    if or_key:
+        try:
+            resp = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
+                json={
+                    "model": or_model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 300,
+                    "temperature": 0.0,
+                },
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                msg = resp.json()["choices"][0]["message"]
+                text = (msg.get("content") or "").strip()
+                if text:
+                    return text, f"OpenRouter ({or_model})"
+        except Exception:
+            pass
+
+    fallback = (
+        f"Automated screening returned a {risk_pct}% estimated manipulation risk for {filename} ({media_type}); "
+        f"this score is not proof that the media was altered. "
+        f"Measured indicators: {'; '.join(evidence_notes[:2]) if evidence_notes else 'see 5-axis radar'}. "
+        "Compare the original source and review the evidence before drawing a conclusion."
+    )
+    return fallback, "Local Deterministic Fallback"
+
+
+def inspect_image_with_gemma(
+    image_b64: str,
+    filename: str,
+    verdict_label: str,
+    risk_pct: float,
+) -> Tuple[str, str]:
+    """Use Google Gemma 3 Vision via OpenRouter to inspect the image directly."""
+    key = (os.getenv("GEMMA_OPENROUTER_KEY") or os.getenv("OPENROUTER_API_KEY") or "").strip()
+    if not key or not image_b64:
+        return "", ""
+    ext = "png" if filename.lower().endswith(".png") else "jpeg"
+    prompt = (
+        "You are a forensic media analyst inspecting this image alongside an automated deepfake screening model "
+        f"that estimated {risk_pct}% manipulation risk ({verdict_label}). "
+        "In 2 concise sentences, describe any visible anatomical, lighting, texture, or compression anomaliesâ€”or note if the image appears visually consistentâ€”without overclaiming certainty."
+    )
+    try:
+        resp = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json={
+                "model": "google/gemma-3-27b-it",
+                "messages": [{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": f"data:image/{ext};base64,{image_b64}"}},
+                    ],
+                }],
+                "max_tokens": 220,
+                "temperature": 0.1,
+            },
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            text = (resp.json()["choices"][0]["message"].get("content") or "").strip()
+            if text:
+                return text, "Gemma 3 27B Vision (OpenRouter)"
+    except Exception:
+        pass
+    return "", ""
+
+
+def chat_with_forensic_context(
+    user_message: str,
+    history: List[Dict[str, str]],
+    active_scan: Dict,
+) -> Tuple[str, str]:
+    """Answer follow-up forensic questions using Groq primary and OpenRouter Gemma fallback."""
+    context_block = "No media scanned yet in this session."
+    if active_scan:
+        radar = active_scan.get("radar") or {}
+        radar_str = ", ".join(f"{k}: {v}%" for k, v in radar.items())
+        ev_str = "; ".join(active_scan.get("evidence") or [])
+        context_block = (
+            f"Active Scanned Media: {active_scan.get('filename', 'media')} "
+            f"| Screening estimate: {active_scan.get('verdict')} ({active_scan.get('risk_pct')}% estimated risk) "
+            f"| SHA-256: {active_scan.get('sha256', 'N/A')} "
+            f"| Radar: {radar_str} | Evidence: {ev_str}"
+        )
+
+    system_msg = (
+        "You are Deepfake Detector Pro's AI Forensic Assistant. "
+        "Help the user understand deepfake detection results clearly and concisely. "
+        "Automated risk scores are uncertain screening estimates, not ground truth. Never state that a file is fake or authentic based on the score alone. "
+        "If the user says they recorded the media, acknowledge that context and explain that a high score can be a false positive; recommend source comparison and evidence review rather than contradicting them. "
+        "STRICT GROUNDING RULE: Base every answer strictly on the Active Scanned Media telemetry below. "
+        "If a metric was not measured or no media has been scanned yet, say so explicitly and never fabricate numbers.\n"
+        f"{context_block}"
+    )
+
+    messages = [{"role": "system", "content": system_msg}]
+    for m in history[-8:]:
+        role = m.get("role")
+        content = (m.get("content") or "").strip()
+        if role in ("user", "assistant") and content:
+            messages.append({"role": role, "content": content[:800]})
+    messages.append({"role": "user", "content": user_message})
+
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+    if groq_key:
+        try:
+            resp = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                json={"model": groq_model, "messages": messages, "max_tokens": 550, "temperature": 0.0},
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                text = (resp.json()["choices"][0]["message"].get("content") or "").strip()
+                if text:
+                    return text, f"Groq ({groq_model})"
+        except Exception:
+            pass
+
+    or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    or_model = os.getenv("OPENROUTER_MODEL", "google/gemma-3-27b-it").strip()
+    if or_key:
+        try:
+            resp = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
+                json={"model": or_model, "messages": messages, "max_tokens": 350, "temperature": 0.0},
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                text = (resp.json()["choices"][0]["message"].get("content") or "").strip()
+                if text:
+                    return text, f"OpenRouter ({or_model})"
+        except Exception:
+            pass
+
+    return (
+        "I can help explain your scan results, rPPG pulse, 2D-FFT spectrum, or AV lip-sync scores. "
+        "Please upload an image, video, or audio file using the attachment button below.",
+        "Local Fallback",
+    )
+
+                                                                                                                                                                                                                                                NCBYD+M+KJJBGDAECZTGI9NMBCUHEADAI9rCffIFCZ4NBCUsMEKADHEKCBABAE9rCIFC98gCBYD+M+KJJBFGDbD+M+KJJBDNADzBCZTGE9NMBADAE9rCffIFCZ4NB8aKKXBABAEZ+YJJJBK+BEEIUDNAB+8GDCl4GICfEgGLCfEsMBDNALMBDNABjBBBB9cMBAECBbDBABSKABjBBJ9fnAEZ+XJJJBHBAEAEYDBCNFbDBABSKAEAICfEgC+CUFbDBADCfff+D94gCJJJ/4Iv++HBKABK+gEBDNDNAECJE9IMBABjBBBUnHBDNAECfE9PMBAEC+BUFHEXDKABjBBBUnHBAECPDAECPD6eC+C9+FHEXEKAEC+BU9KMBABjBBJXnHBDNAEC+b9+9NMBAEC/mBFHEXEKABjBBJXnHBAEC+299AEC+2990eC/MEFHEKABAEClTCJJJ/8IF++nKK+eDDBCJWK+EDB4+H9W9n94+p+Gw+J9o+YE9pBBBBBBEBBBDBBBEBBBDBBBBBBBDBBBBBBBEBBBBBBB+L29Hz/69+9Kz/n/76z/RG97z/Z/O9Xz8j/b85z/+/U9Yz/B/K9hz+2/z9dz9E+L9Mz59a8kz+R/t3z+a+Zyz79ohz/J4++8++y+d9v8+BBBB9S+49+z8r+Hbz9m9m/m8+l/Z/O8+/8+pg89Q/X+j878r+Hq8++m+b/E87BBBBBBJzBBJzBBJz+e/v/n8++y+dSz9I/h/68+XD/r8+/H0838+/w+nOzBBBB+wv9o8+UF888+9I/h/68+9C9g/l89/N/M9M89/d8kO8+BBBBF+8Tz9M836zs+2azl/Zpzz818ez9E+LXz/u98f8+819e/68+BC+EQKXEBBBDBBBAwBB";
+
+	// Used to unpack wasm
+	var wasmpack = new Uint8Array([32,0,65,2,1,106,34,33,3,128,11,4,13,64,6,253,10,7,15,116,127,5,8,12,40,16,19,54,20,9,27,255,113,17,42,67,24,23,146,148,18,14,22,45,70,69,56,114,101,21,25,63,75,136,108,28,118,29,73,115]);
+
+	if (typeof WebAssembly !== 'object') {
+		// This module requires WebAssembly to function
+		return {
+			supported: false,
+		};
+	}
+
+	var instance;
+
+	var promise =
+		WebAssembly.instantiate(unpack(wasm), {})
+		.then(function(result) {
+			instance = result.instance;
+			instance.exports.__wasm_call_ctors();
+			instance.exports.meshopt_encodeVertexVersion(0);
+			instance.exports.meshopt_encodeIndexVersion(1);
+		});
+
+	function unpack(data) {
+		var result = new Uint8Array(data.length);
+		for (var i = 0; i < data.length; ++i) {
+			var ch = data.charCodeAt(i);
+			result[i] = ch > 96 ? ch - 71 : ch > 64 ? ch - 65 : ch > 47 ? ch + 4 : ch > 46 ? 63 : 62;
+		}
+		var write = 0;
+		for (var i = 0; i < data.length; ++i) {
+			result[write++] = (result[i] < 60) ? wasmpack[result[i]] : (result[i] - 60) * 64 + result[++i];
+		}
+		return result.buffer.slice(0, write);
+	}
+
+	function assert(cond) {
+		if (!cond) {
+			throw new Error("Assertion failed");
+		}
+	}
+
+	function bytes(view) {
+		return new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+	}
+
+	function reorder(indices, vertices, optf) {
+		var sbrk = instance.exports.sbrk;
+		var ip = sbrk(indices.length * 4);
+		var rp = sbrk(vertices * 4);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		var indices8 = bytes(indices);
+		heap.set(indices8, ip);
+		if (optf) {
+			optf(ip, ip, indices.length, vertices);
+		}
+		var unique = instance.exports.meshopt_optimizeVertexFetchRemap(rp, ip, indices.length, vertices);
+		// heap may have grown
+		heap = new Uint8Array(instance.exports.memory.buffer);
+		var remap = new Uint32Array(vertices);
+		new Uint8Array(remap.buffer).set(heap.subarray(rp, rp + vertices * 4));
+		indices8.set(heap.subarray(ip, ip + indices.length * 4));
+		sbrk(ip - sbrk(0));
+
+		for (var i = 0; i < indices.length; ++i)
+			indices[i] = remap[indices[i]];
+
+		return [remap, unique];
+	}
+
+	function encode(fun, bound, source, count, size) {
+		var sbrk = instance.exports.sbrk;
+		var tp = sbrk(bound);
+		var sp = sbrk(count * size);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(bytes(source), sp);
+		var res = fun(tp, bound, sp, count, size);
+		var target = new Uint8Array(res);
+		target.set(heap.subarray(tp, tp + res));
+		sbrk(tp - sbrk(0));
+		return target;
+	}
+
+	function maxindex(source) {
+		var result = 0;
+		for (var i = 0; i < source.length; ++i) {
+			var index = source[i];
+			result = result < index ? index : result;
+		}
+		return result;
+	}
+
+	function index32(source, size) {
+		assert(size == 2 || size == 4);
+		if (size == 4) {
+			return new Uint32Array(source.buffer, source.byteOffset, source.byteLength / 4);
+		} else {
+			var view = new Uint16Array(source.buffer, source.byteOffset, source.byteLength / 2);
+			return new Uint32Array(view); // copies each element
+		}
+	}
+
+	function filter(fun, source, count, stride, bits, insize) {
+		var sbrk = instance.exports.sbrk;
+		var tp = sbrk(count * stride);
+		var sp = sbrk(count * insize);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(bytes(source), sp);
+		fun(tp, count, stride, bits, sp);
+		var target = new Uint8Array(count * stride);
+		target.set(heap.subarray(tp, tp + count * stride));
+		sbrk(tp - sbrk(0));
+		return target;
+	}
+
+	return {
+		ready: promise,
+		supported: true,
+		reorderMesh: function(indices, triangles, optsize) {
+			var optf = triangles ? (optsize ? instance.exports.meshopt_optimizeVertexCacheStrip : instance.exports.meshopt_optimizeVertexCache) : undefined;
+			return reorder(indices, maxindex(indices) + 1, optf);
+		},
+		encodeVertexBuffer: function(source, count, size) {
+			assert(size > 0 && size <= 256);
+			assert(size % 4 == 0);
+			var bound = instance.exports.meshopt_encodeVertexBufferBound(count, size);
+			return encode(instance.exports.meshopt_encodeVertexBuffer, bound, source, count, size);
+		},
+		encodeIndexBuffer: function(source, count, size) {
+			assert(size == 2 || size == 4);
+			assert(count % 3 == 0);
+			var indices = index32(source, size);
+			var bound = instance.exports.meshopt_encodeIndexBufferBound(count, maxindex(indices) + 1);
+			return encode(instance.exports.meshopt_encodeIndexBuffer, bound, indices, count, 4);
+		},
+		encodeIndexSequence: function(source, count, size) {
+			assert(size == 2 || size == 4);
+			var indices = index32(source, size);
+			var bound = instance.exports.meshopt_encodeIndexSequenceBound(count, maxindex(indices) + 1);
+			return encode(instance.exports.meshopt_encodeIndexSequence, bound, indices, count, 4);
+		},
+		encodeGltfBuffer: function(source, count, size, mode) {
+			var table = {
+				ATTRIBUTES: this.encodeVertexBuffer,
+				TRIANGLES: this.encodeIndexBuffer,
+				INDICES: this.encodeIndexSequence,
+			};
+			assert(table[mode]);
+			return table[mode](source, count, size);
+		},
+		encodeFilterOct: function(source, count, stride, bits) {
+			assert(stride == 4 || stride == 8);
+			assert(bits >= 1 && bits <= 16);
+			return filter(instance.exports.meshopt_encodeFilterOct, source, count, stride, bits, 16);
+		},
+		encodeFilte"""HTTP Server for Deepfake Detector Pro â€” Scrollable Forensic Web Platform."""
+
+import base64
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
+import json
+import os
+import sys
+import tempfile
+
+from PIL import Image
+
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+import cv2
+import numpy as np
+
+from src.audio.audio_extractor import AudioExtractor
+from src.audio.av_sync import AVSyncAnalyzer
+from src.audio.spectral_detector import SpectralAudioDetector
+from src.evaluation.benchmark_runner import evaluate_models
+from src.evaluation.robustness_stress_test import (
+    apply_gaussian_blur,
+    apply_gaussian_noise,
+    apply_jpeg_compression,
+    run_robustness_matrix,
+)
+from src.explainability.forensic_report import build_forensic_verdict, export_forensic_pdf
+from src.explainability.gradcam import ForensicGradCAM
+from src.explainability.llm_analyst import chat_with_forensic_context, inspect_image_with_gemma
+from src.utils.sample_generator import ensure_demo_samples
+from src.vision.face_extractor import FaceExtractor
+from src.vision.frequency_analyzer import FrequencyAnalyzer
+from src.vision.metadata_ela import analyze_metadata_and_ela
+from src.vision.rppg_estimator import RPPGEstimator
+from src.vision.visual_detector import VisualDeepfakeDetector
+
+SAMPLES_DIR = os.path.join(PROJECT_ROOT, "data", "samples")
+SAMPLE_PATHS = ensure_demo_samples(SAMPLES_DIR)
+
+FACE_EXT = FaceExtractor()
+VIS_DET = VisualDeepfakeDetector(use_pretrained=False)
+RPPG_EST = RPPGEstimator()
+FREQ_AN = FrequencyAnalyzer()
+AUD_EXT = AudioExtractor()
+AUD_DET = SpectralAudioDetector()
+AV_SYNC = AVSyncAnalyzer()
+GRADCAM = ForensicGradCAM(hybrid_model=VIS_DET.model, device=VIS_DET.device)
+
+
+def _img_to_b64(rgb_or_gray: np.ndarray) -> str:
+    if rgb_or_gray.ndim == 2:
+        bgr = cv2.cvtColor(rgb_or_gray, cv2.COLOR_GRAY2BGR)
+    else:
+        bgr = cv2.cvtColor(rgb_or_gray, cv2.COLOR_RGB2BGR)
+    ok, buf = cv2.imencode(".png", bgr)
+    return base64.b64encode(buf.tobytes()).decode("ascii") if ok else ""
+
+
+def _frames_to_gif_b64(frames: list) -> str:
+    if not frames:
+        return ""
+    step = max(1, len(frames) // 16)
+    pil_frames = []
+    for f in frames[::step][:16]:
+        arr = getattr(f, "face_crop", None)
+        if arr is not None:
+            pil_frames.append(Image.fromarray(arr).resize((192, 192)))
+    if not pil_frames:
+        return ""
+    buf = io.BytesIO()
+    pil_frames[0].save(
+        buf,
+        format="GIF",
+        save_all=True,
+        append_images=pil_frames[1:],
+        duration=110,
+        loop=0,
+    )
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _perturb(rgb: np.ndarray, jpeg_q: int, blur_k: int, noise_sigma: float) -> np.ndarray:
+    out = rgb.copy()
+    if jpeg_q < 100:
+        out = apply_jpeg_compression(out, jpeg_q)
+    if blur_k > 1:
+        out = apply_gaussian_blur(out, blur_k)
+    if noise_sigma > 0:
+        out = apply_gaussian_noise(out, noise_sigma)
+    return out
+
+
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+
+
+class ForensicHandler(BaseHTTPRequestHandler):
+    def _send_json(self, data: dict, status: int = 200):
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json_body(self) -> dict:
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            raise ValueError("Invalid Content-Length header")
+        if length <= 0:
+            return {}
+        if length > MAX_UPLOAD_BYTES:
+            raise OverflowError("Payload exceeds 50 MB limit")
+        raw = self.rfile.read(length)
+        return json.loads(raw.decode("utf-8"))
+
+    def do_GET(self):
+        if self.path == "/" or self.path == "/index.html" or self.path == "/chatbot":
+            dist_index = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist", "index.html"))

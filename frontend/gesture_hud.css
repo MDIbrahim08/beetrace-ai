@@ -1,0 +1,277 @@
+/* Touchless Hand-Gesture SOC Control & Biometric Liveness HUD */
+.gesture-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #e2e8f0;
+  background: rgba(9, 13, 22, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.gesture-toggle-btn:hover {
+  border-color: rgba(16, 185, 129, 0.65);
+  color: #fff;
+}
+.gesture-toggle-btn.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10B981;
+  color: #34D399;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+}
+.gesture-toggle-btn .g-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.gesture-toggle-btn.active .g-dot {
+  background: #10B981;
+  box-shadow: 0 0 8px #10B981;
+}
+
+/* Glowing Forensic Reticle Cursor */
+#gestureCursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  pointer-events: none;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+#gestureCursor.visible {
+  display: flex;
+}
+#gestureCursor .reticle-core {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #10B981;
+  background: rgba(16, 185, 129, 0.22);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.85), inset 0 0 6px rgba(16, 185, 129, 0.5);
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+#gestureCursor.pinching .reticle-core {
+  transform: scale(0.68);
+  background: #10B981;
+  border-color: #fff;
+  box-shadow: 0 0 18px #10B981;
+}
+#gestureCursor .hold-ring {
+  position: absolute;
+  inset: 0;
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+#gestureCursor .hold-ring circle {
+  fill: none;
+  stroke: #10B981;
+  stroke-width: 2.5;
+  stroke-dasharray: 94.25;
+  stroke-dashoffset: 94.25;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.05s linear;
+}
+
+/* Hover highlight for gesture-targeted elements */
+.gesture-hover-target {
+  outline: 1.5px solid rgba(16, 185, 129, 0.75) !important;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Drag Ghost Preview */
+#gestureDragGhost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 112px;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(9, 13, 22, 0.92);
+  border: 1.5px solid #10B981;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 18px rgba(16, 185, 129, 0.35);
+  pointer-events: none;
+  z-index: 99998;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  transform: translate(16px, 16px);
+}
+#gestureDragGhost.visible {
+  display: flex;
+}
+#gestureDragGhost img {
+  width: 100%;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+#gestureDragGhost span {
+  font-size: 0.68rem;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* Drop Zone Highlight */
+.gesture-drop-active {
+  outline: 2px dashed #10B981 !important;
+  outline-offset: -6px;
+  background: rgba(16, 185, 129, 0.06) !important;
+  box-shadow: inset 0 0 32px rgba(16, 185, 129, 0.18) !important;
+}
+
+/* Collapsible Mini PiP Webcam HUD */
+#gestureHud {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 214px;
+  border-radius: 14px;
+  background: rgba(9, 13, 22, 0.9);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(16, 185, 129, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 99990;
+  overflow: hidden;
+  display: none;
+  font-family: "Inter", system-ui, sans-serif;
+  color: #e2e8f0;
+}
+#gestureHud.visible {
+  display: block;
+}
+#gestureHud.minimized .hud-body {
+  display: none;
+}
+.hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #34D399;
+  letter-spacing: 0.04em;
+}
+.hud-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 6px #10B981;
+}
+.hud-actions {
+  display: flex;
+  gap: 4px;
+}
+.hud-actions button {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.65);
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.hud-actions button:hover {
+  border-color: #10B981;
+  color: #fff;
+}
+.hud-body {
+  position: relative;
+  padding: 6px;
+}
+.hud-cam-wrap {
+  position: relative;
+  width: 200px;
+  height: 150px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #020617;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+#gestureVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+#gestureCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hud-cheatsheet {
+  display: none;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.hud-cheatsheet.open {
+  display: block;
+}
+.hud-cheatsheet b {
+  color: #34D399;
+}
+
+/* Non-blocking Toast */
+#gestureToast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.94);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  z-index: 100000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#gestureToast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+

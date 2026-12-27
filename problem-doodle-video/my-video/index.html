@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #faf9f5;
+        --ink: #111111;
+        --muted: #525252;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background-color: var(--ground);
+        background-image: radial-gradient(#d4d2ca 1.5px, transparent 1.5px);
+        background-size: 32px 32px;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 120px;
+      }
+      .sketch-frame {
+        position: absolute;
+        inset: 38px;
+        border: 3px solid var(--ink);
+        border-radius: 24px;
+        pointer-events: none;
+      }
+      .sketch-corner {
+        position: absolute;
+        top: 62px;
+        left: 72px;
+        font-family: ui-monospace, monospace;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      .sketch-page {
+        position: absolute;
+        top: 62px;
+        right: 72px;
+        font-family: ui-monospace, monospace;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .h1 {
+        font-size: 82px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        text-align: center;
+        max-width: 1400px;
+      }
+      .sub {
+        margin-top: 28px;
+        font-size: 34px;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--muted);
+        text-align: center;
+        max-width: 1120px;
+      }
+      .tag-row {
+        display: flex;
+        gap: 24px;
+        margin-top: 38px;
+      }
+      .doodle-tag {
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        padding: 14px 32px;
+        font-size: 26px;
+        font-weight: 700;
+        background: #ffffff;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+      .pillar-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 44px;
+        width: 100%;
+        max-width: 1360px;
+      }
+      .pillar-card {
+        border: 3px solid var(--ink);
+        border-radius: 20px;
+        padding: 28px 22px;
+        background: #ffffff;
+        box-shadow: 6px 6px 0 var(--ink);
+        text-align: center;
+      }
+      .pillar-title {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+      .pillar-desc {
+        font-size: 21px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Persistent Sketchbook Border -->
+      <div class="sketch-frame"></div>
+      <div class="sketch-corner">BEETRACE // FIELD PROBLEM BRIEF</div>
+
+      <!-- SCENE 1: 0s - 5s (The Hook) -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="5" data-track-index="0">
+        <div class="sketch-page">01 / 04</div>
+        <div id="s1-inner" style="display:flex;flex-direction:column;align-items:center;">
+          <svg width="320" height="220" viewBox="0 0 320 220" fill="none">
+            <!-- Sketchy Phone / Video Screen -->
+            <rect class="draw" x="50" y="24" width="220" height="150" rx="18" stroke="#111" stroke-width="5" stroke-dasharray="760" stroke-dashoffset="760" />
+            <rect class="draw" x="58" y="30" width="204" height="138" rx="14" stroke="#111" stroke-width="2" stroke-dasharray="700" stroke-dashoffset="700" />
+            <!-- Play triangle -->
+            <polygon class="draw" points="145,76 145,122 185,99" stroke="#111" stroke-width="4.5" stroke-linejoin="round" fill="none" stroke-dasharray="160" stroke-dashoffset="160" />
+            <!-- Question Mark Doodle -->
+            <path class="draw" d="M250 38 C250 14, 286 14, 286 38 C286 54, 266 58, 266 74" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-dasharray="140" stroke-dashoffset="140" />
+            <circle id="s1-dot" cx="266" cy="92" r="4.5" fill="#111" opacity="0" />
+          </svg>
+          <h1 id="s1-h1" class="h1">Is what you're watching... actually real?</h1>
+          <p id="s1-sub" class="sub">One click can clone a face or a 3-second voice.</p>
+        </div>
+      </div>
+
+      <!-- SCENE 2: 5s - 10s (The Threat) -->
+      <div id="s2" class="scene clip" data-start="5" data-duration="5" data-track-index="0">
+        <div class="sketch-page">02 / 04</div>
+        <div id="s2-inner" style="display:flex;flex-direction:column;align-items:center;">
+          <svg width="460" height="220" viewBox="0 0 460 220" fill="none">
+            <!-- Split Face Doodle -->
+            <ellipse class="draw2" cx="120" cy="110" rx="64" ry="82" stroke="#111" stroke-width="5" stroke-dasharray="500" stroke-dashoffset="500" />
+            <line class="draw2" x1="120" y1="22" x2="120" y2="198" stroke="#111" stroke-width="3.5" stroke-dasharray="200" stroke-dashoffset="200" />
+            <!-- Real eye vs Pixel/Synthetic eye -->
+            <circle class="draw2" cx="94" cy="92" r="8" stroke="#111" stroke-width="4" stroke-dasharray="60" stroke-dashoffset="60" />
+            <rect class="draw2" x="136" y="84" width="18" height="16" stroke="#111" stroke-width="4" stroke-dasharray="80" stroke-dashoffset="80" />
+            <path class="draw2" d="M96 144 Q120 162 144 144" stroke="#111" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="90" stroke-dashoffset="90" />
+            <!-- Arrow to Audio Waveform -->
+            <path class="draw2" d="M208 110 L254 110 M242 98 L256 110 L242 122" stroke="#111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100" />
+            <!-- Synthetic Waveform Doodle -->
+            <path class="draw2" d="M276 110 L292 72 L308 148 L324 56 L340 164 L356 76 L372 144 L388 88 L404 132 L420 110" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="520" stroke-dashoffset="520" />
+          </svg>
+          <h1 id="s2-h1" class="h1">Fake CEO calls. Forged IDs. Synthetic voices.</h1>
+          <div id="s2-tags" class="tag-row">
+            <div class="doodle-tag">3s Voice Clone</div>
+            <div class="doodle-tag">Face Swap</div>
+            <div class="doodle-tag">Lip-Sync Drift</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: 10s - 15s (Why Black-Box Detectors Fail) -->
+      <div id="s3" class="scene clip" data-start="10" data-duration="5" data-track-index="0">
+        <div class="sketch-page">03 / 04</div>
+        <div id="s3-inner" style="display:flex;flex-direction:column;align-items:center;">
+          <svg width="360" height="220" viewBox="0 0 360 220" fill="none">
+            <!-- Black Box Doodle -->
+            <rect class="draw3" x="64" y="34" width="180" height="140" rx="16" fill="#111" stroke="#111" stroke-width="5" stroke-dasharray="680" stroke-dashoffset="680" />
+            <text id="s3-boxtxt" x="154" y="114" text-anchor="middle" fill="#faf9f5" font-family="ui-monospace, monospace" font-size="32" font-weight="800" opacity="0">72% FAKE?</text>
+            <!-- Magnifying Glass Doodle -->
+            <circle class="draw3" cx="276" cy="116" r="34" stroke="#111" stroke-width="5" stroke-dasharray="230" stroke-dashoffset="230" />
+            <line class="draw3" x1="300" y1="142" x2="332" y2="178" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-dasharray="70" stroke-dashoffset="70" />
+          </svg>
+          <h1 id="s3-h1" class="h1">Black-box detectors give a bare number—zero proof.</h1>
+          <p id="s3-sub" class="sub">You can't trust a verdict you can't inspect or verify.</p>
+        </div>
+      </div>
+
+      <!-- SCENE 4: 15s - 20s (Meet BeeTrace) -->
+      <div id="s4" class="scene clip" data-start="15" data-duration="5" data-track-index="0">
+        <div class="sketch-page">04 / 04</div>
+        <div id="s4-inner" style="display:flex;flex-direction:column;align-items:center;width:100%;">
+          <svg width="220" height="150" viewBox="0 0 220 150" fill="none">
+            <!-- Minimalist Bee Doodle -->
+            <ellipse class="draw4" cx="110" cy="86" rx="44" ry="28" stroke="#111" stroke-width="5" stroke-dasharray="260" stroke-dashoffset="260" />
+            <line class="draw4" x1="94" y1="60" x2="94" y2="112" stroke="#111" stroke-width="5" stroke-dasharray="60" stroke-dashoffset="60" />
+            <line class="draw4" x1="114" y1="58" x2="114" y2="114" stroke="#111" stroke-width="5" stroke-dasharray="60" stroke-dashoffset="60" />
+            <!-- Wings -->
+            <ellipse class="draw4" cx="98" cy="40" rx="18" ry="24" stroke="#111" stroke-width="4" stroke-dasharray="150" stroke-dashoffset="150" />
+            <ellipse class="draw4" cx="122" cy="42" rx="16" ry="22" stroke="#111" stroke-width="4" stroke-dasharray="140" stroke-dashoffset="140" />
+            <!-- Antennae -->
+            <path class="draw4" d="M148 72 Q166 52 174 58 M152 80 Q174 68 180 76" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="80" stroke-dashoffset="80" />
+          </svg>
+          <h1 id="s4-h1" class="h1">Meet BeeTrace — See through every synthetic frame.</h1>
+          <div id="s4-grid" class="pillar-grid">
+            <div class="pillar-card">
+              <div class="pillar-title">01 · Vision</div>
+              <div class="pillar-desc">EfficientNetV2 + ViT &amp; Grad-CAM heatmaps</div>
+            </div>
+            <div class="pillar-card">
+              <div class="pillar-title">02 · Frequency</div>
+              <div class="pillar-desc">2D-FFT GAN spikes &amp; ELA splicing maps</div>
+            </div>
+            <div class="pillar-card">
+              <div class="pillar-title">03 · Biology</div>
+              <div class="pillar-desc">rPPG blood-flow pulse &amp; AV lip-sync</div>
+            </div>
+            <div class="pillar-card">
+              <div class="pillar-title">04 · RL + AI</div>
+              <div class="pillar-desc">Gemma 3 Vision &amp; live 3D Bee Brain</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1 (0 - 5s)
+      tl.fromTo("#s1-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0);
+      tl.to("#s1 .draw", { strokeDashoffset: 0, duration: 1.1, stagger: 0.14, ease: "power2.out" }, 0.15);
+      tl.to("#s1-dot", { opacity: 1, duration: 0.2 }, 1.1);
+      tl.fromTo("#s1-h1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.45);
+      tl.fromTo("#s1-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.85);
+      tl.to("#s1-inner", { opacity: 0, y: -20, duration: 0.35, ease: "power2.in" }, 4.65);
+
+      // Scene 2 (5 - 10s)
+      tl.fromTo("#s2-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 5.0);
+      tl.to("#s2 .draw2", { strokeDashoffset: 0, duration: 1.15, stagger: 0.1, ease: "power2.out" }, 5.15);
+      tl.fromTo("#s2-h1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 5.45);
+      tl.fromTo("#s2-tags .doodle-tag", { opacity: 0, scale: 0.88, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, stagger: 0.16, ease: "back.out(1.6)" }, 5.95);
+      tl.to("#s2-inner", { opacity: 0, y: -20, duration: 0.35, ease: "power2.in" }, 9.65);
+
+      // Scene 3 (10 - 15s)
+      tl.fromTo("#s3-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 10.0);
+      tl.to("#s3 .draw3", { strokeDashoffset: 0, duration: 1.0, stagger: 0.14, ease: "power2.out" }, 10.15);
+      tl.to("#s3-boxtxt", { opacity: 1, duration: 0.3 }, 10.75);
+      tl.fromTo("#s3-h1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 10.45);
+      tl.fromTo("#s3-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 10.85);
+      tl.to("#s3-inner", { opacity: 0, y: -20, duration: 0.35, ease: "power2.in" }, 14.65);
+
+      // Scene 4 (15 - 20s)
+      tl.fromTo("#s4-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 15.0);
+      tl.to("#s4 .draw4", { strokeDashoffset: 0, duration: 1.0, stagger: 0.1, ease: "power2.out" }, 15.15);
+      tl.fromTo("#s4-h1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 15.45);
+      tl.fromTo("#s4-grid .pillar-card", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.14, ease: "back.out(1.4)" }, 15.9);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

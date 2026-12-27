@@ -1,0 +1,47 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.next/
+
+# Large model weights & datasets
+models/
+data/real_world/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.h5
+*.bin
+
+# Heavy local video renders & caches
+.hyperframes/
+*.mp4
+*.mov
+*.avi
+*.mkv
+sample videos/
+brag-output/
+debug.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
