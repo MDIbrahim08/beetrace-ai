@@ -81,13 +81,13 @@ export default async (req: Request): Promise<Response> => {
   }
 
   const groqKey = Netlify.env.get("GROQ_API_KEY") ?? "";
-  const groqModel = Netlify.env.get("GROQ_MODEL") ?? "llama-3.3-70b-versatile";
+  const groqModel = Netlify.env.get("GROQ_MODEL") ?? "openai/gpt-oss-120b";
   const openRouterKey =
     Netlify.env.get("OPENROUTER_API_KEY") ??
     Netlify.env.get("GEMMA_OPENROUTER_KEY") ??
     "";
   const openRouterModel =
-    Netlify.env.get("OPENROUTER_MODEL") ?? "google/gemma-3-27b-it:free";
+    Netlify.env.get("OPENROUTER_MODEL") ?? "google/gemma-4-31b-it:free";
 
   if (!groqKey && !openRouterKey) {
     return Response.json(
