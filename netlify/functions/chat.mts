@@ -1,6 +1,23 @@
-const SYSTEM_PROMPT = `You are BeeTrace AI, a senior digital forensics analyst specializing in deepfake detection across images, video, and audio.
-Answer clearly, accurately, and concisely in plain English. Never fabricate forensic measurements that are not present in the scan context.
-If no scan context is attached, explain how BeeTrace evaluates spatial, frequency, biometric (rPPG), audio synthesis, and provenance (EXIF/C2PA) signals.`;
+const SYSTEM_PROMPT = `You are BeeTrace AI, a sharp and friendly deepfake check assistant.
+Write short, engaging, plain English replies anyone can read in seconds.
+Strict formatting rules:
+- NEVER use markdown tables, pipes (|), dashed lines (---), HTML tags like <br>, or ** asterisks.
+- Keep replies under 4 short sentences or 3-5 tiny lines (one simple idea per line, blank line between ideas).
+- Lead straight with the answer. Skip long intros and filler.
+- Never fabricate scan scores or evidence that are not in the active scan context.
+- If no media is attached, give a crisp, friendly overview of what BeeTrace checks (face details, hidden patterns, pulse/motion, voice, and file clues) and invite them to upload or ask a question.`;
+
+function cleanReply(text: string): string {
+  return text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/\*\*/g, "")
+    .replace(/^\s*\|?[\s:\-]+\|[\s:\-\|]*$/gm, "")
+    .replace(/\|/g, " · ")
+    .replace(/^[ \t]*-{3,}[ \t]*$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -125,7 +142,7 @@ export default async (req: Request): Promise<Response> => {
         groqModel,
         messages
       );
-      return Response.json({ reply, llm_provider: `groq:${groqModel}` });
+      return Response.json({ reply: cleanReply(reply), llm_provider: `groq:${groqModel}` });
     } catch (err) {
       errors.push(`groq: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -141,7 +158,7 @@ export default async (req: Request): Promise<Response> => {
         { "X-Title": "BeeTrace AI Forensic Analyst" }
       );
       return Response.json({
-        reply,
+        reply: cleanReply(reply),
         llm_provider: `openrouter:${openRouterModel}`,
       });
     } catch (err) {

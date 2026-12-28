@@ -413,8 +413,10 @@ export default function App() {
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
-                  m.role === "user" ? "bg-[#111] text-white" : "bg-white/90 text-[#111] backdrop-blur-md"
+                className={`max-w-[80%] rounded-[22px] px-5 py-3.5 text-[14.5px] leading-[1.6] shadow-sm ${
+                  m.role === "user"
+                    ? "rounded-br-md bg-[#111] text-white"
+                    : "rounded-bl-md border border-black/5 bg-white/95 text-[#171522] backdrop-blur-md"
                 }`}
               >
                 {m.scan && (() => {
@@ -494,7 +496,16 @@ export default function App() {
                     </div>
                   );
                 })()}
-                <div className="whitespace-pre-wrap">{m.content}</div>
+                <div className="space-y-1.5 whitespace-pre-wrap text-left">
+                  {m.content
+                    .replace(/<br\s*\/?>/gi, "\n")
+                    .replace(/\*\*/g, "")
+                    .replace(/^\s*\|?[\s:\-]+\|[\s:\-\|]*$/gm, "")
+                    .replace(/\|/g, " · ")
+                    .replace(/^[ \t]*-{3,}[ \t]*$/gm, "")
+                    .replace(/\n{3,}/g, "\n\n")
+                    .trim()}
+                </div>
               </div>
             </div>
           ))}
