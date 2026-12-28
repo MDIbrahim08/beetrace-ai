@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.netlify
 
 # Python
 __pycache__/

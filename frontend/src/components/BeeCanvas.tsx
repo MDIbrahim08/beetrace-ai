@@ -463,4 +463,201 @@ export function BeeCanvas({
     const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const lerpAng·—   ÷šŽ]÷šŽ]÷šŽ]²²–––       @ .œ             ~        A B S D F                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+    const lerpAng = (a: number, b: number, t: number) => {
+      let d = ((b - a + 540) % 360) - 180;
+      return a + d * t;
+    };
+
+    const getScrollProgress = () => {
+      const detector = document.getElementById("detector");
+      const maxScroll = detector
+        ? Math.max(1, detector.offsetTop)
+        : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return clamp(window.scrollY / maxScroll, 0, 1);
+    };
+
+    const cur = { x: DESKTOP_K[0].x, y: DESKTOP_K[0].y, s: DESKTOP_K[0].s, yaw: DESKTOP_K[0].yaw, pitch: 0 };
+    const colorTmpA = new THREE.Color(0x34d399);
+    const colorTmpB = new THREE.Color(0xf87171);
+    const colorMix = new THREE.Color();
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    const animate = (now: number) => {
+      if (dead) return;
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      elapsed += dt;
+
+      const isScanning = scanningRef.current;
+      const isXray = xrayRef.current;
+
+      // Scroll-driven keyframe interpolation
+      const p = getScrollProgress();
+      const segCount = DESKTOP_K.length - 1;
+      const scaled = p * segCount;
+      const i0 = Math.min(segCount - 1, Math.floor(scaled));
+      const tLocal = ease(clamp(scaled - i0, 0, 1));
+      const k0 = DESKTOP_K[i0];
+      const k1 = DESKTOP_K[i0 + 1];
+
+      const isMobile = window.innerWidth < 768;
+      const targetX = lerp(k0.x, k1.x, tLocal) * (isMobile ? 0.55 : 1) + dragOffset.x;
+      const targetY = lerp(k0.y, k1.y, tLocal) + dragOffset.y;
+      const targetS = lerp(k0.s, k1.s, tLocal) * (isMobile ? 0.68 : 1) * (hovered ? 1.07 : 1.0);
+      const targetYaw = lerpAng(k0.yaw, k1.yaw, tLocal) + dragOffset.yaw + mouseNdc.x * 16;
+      const targetPitch = dragOffset.pitch + mouseNdc.y * 0.22;
+
+      if (!isDragging) {
+        dragOffset.x = lerp(dragOffset.x, 0, dt * 3.0);
+        dragOffset.y = lerp(dragOffset.y, 0, dt * 3.0);
+        dragOffset.yaw = lerp(dragOffset.yaw, 0, dt * 3.0);
+        dragOffset.pitch = lerp(dragOffset.pitch, 0, dt * 3.0);
+      }
+
+      const smooth = 1 - Math.exp(-dt * 5.2);
+      cur.x = lerp(cur.x, targetX, smooth);
+      cur.y = lerp(cur.y, targetY, smooth);
+      cur.s = lerp(cur.s, targetS, smooth);
+      cur.yaw = lerpAng(cur.yaw, targetYaw, smooth);
+      cur.pitch = lerp(cur.pitch, targetPitch, smooth);
+
+      // Hover bobbing & world placement
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      const halfW = halfH * camera.aspect;
+      const bobY = Math.sin(elapsed * (isScanning ? 5.2 : 2.3)) * (isScanning ? 0.12 : 0.08);
+      const bobX = Math.cos(elapsed * 1.35) * 0.04;
+
+      flight.position.set(cur.x * halfW * 2 + bobX, cur.y * halfH * 2 + bobY, 0);
+      const scaleVal = Math.max(0.18, cur.s * (isMobile ? 1.65 : 2.15));
+      flight.scale.setScalar(scaleVal);
+
+      // Dance / barrel roll animation
+      let roll = 0;
+      if (danceTimerRef.current > 0) {
+        danceTimerRef.current = Math.max(0, danceTimerRef.current - dt);
+        const dp = 1 - danceTimerRef.current / 1.25;
+        roll = Math.sin(dp * Math.PI * 2) * Math.PI * 2 * (1 - dp * 0.1);
+      }
+
+      beeRoot.rotation.set(
+        cur.pitch + Math.sin(elapsed * 2.0) * 0.04,
+        THREE.MathUtils.degToRad(cur.yaw),
+        roll + Math.sin(elapsed * 1.7) * 0.03
+      );
+
+      // Wing flap kinematics
+      const flapFreq = isScanning ? 44 : 29;
+      for (const fg of flapGroups) {
+        const phase = Number(fg.userData.phase || 0);
+        fg.rotation.x = Math.sin(elapsed * flapFreq + phase) * 0.58;
+      }
+
+      // X-ray transparency on bee body so neural brain shines through
+      for (const mat of bodyMaterials) {
+        const m = mat as THREE.MeshStandardMaterial;
+        if ("transparent" in m && "opacity" in m) {
+          m.transparent = isXray;
+          m.opacity = lerp(m.opacity ?? 1, isXray ? 0.24 : 1.0, dt * 6);
+          m.depthWrite = !isXray;
+        }
+      }
+
+      // Step RL Neural Brain
+      const brain = activeBrainRef.current;
+      brain.stepEnvironment(elapsed, mouseNdc, isScanning);
+
+      brainGroup.visible = isXray || isScanning || brain.pulseEnergy > 0.05;
+      auraMat.opacity = isXray ? 0.22 + brain.pulseEnergy * 0.25 : 0.12 + brain.pulseEnergy * 0.2;
+      auraMesh.scale.setScalar(1 + Math.sin(elapsed * 4.5) * 0.06 + brain.pulseEnergy * 0.22);
+
+      for (let i = 0; i < inputMeshes.length; i++) {
+        const v = brain.inputs[i] ?? 0.5;
+        inputMeshes[i].scale.setScalar(0.8 + v * 0.65);
+      }
+      for (let j = 0; j < hiddenMeshes.length; j++) {
+        const v = Math.abs(brain.hidden[j] ?? 0);
+        hiddenMeshes[j].scale.setScalar(0.75 + v * 0.8);
+      }
+      for (let k = 0; k < outputMeshes.length; k++) {
+        const v = brain.outputs[k] ?? 0.5;
+        outputMeshes[k].scale.setScalar(0.9 + v * 0.9);
+      }
+
+      // Update synapse colors from live weights
+      const colAttr = synGeo.attributes.color as THREE.BufferAttribute;
+      let cPtr = 0;
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 6; j++) {
+          const w = clamp((brain.w1[i]?.[j] ?? 0) / 2.0, -1, 1);
+          colorMix.copy(w >= 0 ? colorTmpA : colorTmpB).multiplyScalar(0.35 + Math.abs(w) * 0.65);
+          colAttr.setXYZ(cPtr++, colorMix.r, colorMix.g, colorMix.b);
+          colAttr.setXYZ(cPtr++, colorMix.r, colorMix.g, colorMix.b);
+        }
+      }
+      for (let j = 0; j < 6; j++) {
+        for (let k = 0; k < 2; k++) {
+          const w = clamp((brain.w2[j]?.[k] ?? 0) / 2.0, -1, 1);
+          colorMix.copy(w >= 0 ? colorTmpA : colorTmpB).multiplyScalar(0.35 + Math.abs(w) * 0.65);
+          colAttr.setXYZ(cPtr++, colorMix.r, colorMix.g, colorMix.b);
+          colAttr.setXYZ(cPtr++, colorMix.r, colorMix.g, colorMix.b);
+        }
+      }
+      colAttr.needsUpdate = true;
+
+      // Update synaptic sparks
+      if (sparkMat.opacity > 0.01) {
+        sparkMat.opacity = Math.max(0, sparkMat.opacity - dt * 1.15);
+        for (let i = 0; i < sparkCount; i++) {
+          sparkPos[i * 3] += sparkVel[i].x * dt;
+          sparkPos[i * 3 + 1] += sparkVel[i].y * dt;
+          sparkPos[i * 3 + 2] += sparkVel[i].z * dt;
+        }
+        sparkGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Subtle Web Audio wing-flutter modulation
+      if (audioCtx && buzzGain && buzzOsc1 && buzzOsc2 && audioCtx.state === "running") {
+        const vol = isDragging ? 0.035 : hovered || isScanning ? 0.018 : 0.004;
+        buzzGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.08);
+        const pitchBase = isScanning ? 215 : 185 + Math.abs(cur.x) * 28;
+        buzzOsc1.frequency.setTargetAtTime(pitchBase, audioCtx.currentTime, 0.08);
+        buzzOsc2.frequency.setTargetAtTime(pitchBase * 2, audioCtx.currentTime, 0.08);
+        if (buzzPanner) {
+          buzzPanner.pan.setTargetAtTime(clamp(cur.x * 1.5, -0.85, 0.85), audioCtx.currentTime, 0.08);
+        }
+      }
+
+      if (beeLoaded || brainGroup.visible) {
+        renderer.render(scene, camera);
+      }
+    };
+
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      dead = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      if (audioCtx) {
+        void audioCtx.close().catch(() => {});
+      }
+      pmrem.dispose();
+      renderer.dispose();
+    };
+  }, [activeBrainRef]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none fixed inset-0 z-10 h-full w-full"
+      aria-hidden="true"
+    />
+  );
+}
