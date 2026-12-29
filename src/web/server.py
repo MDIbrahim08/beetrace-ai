@@ -126,13 +126,30 @@ def _perturb(rgb: np.ndarray, jpeg_q: int, blur_k: int, noise_sigma: float) -> n
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 
+ALLOWED_ORIGIN = "https://beetrace-ai.netlify.app"
+
+
 class ForensicHandler(BaseHTTPRequestHandler):
+    def _add_cors_headers(self):
+        origin = self.headers.get("Origin", "")
+        if origin == ALLOWED_ORIGIN or origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:"):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Vary", "Origin")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._add_cors_headers()
+        self.end_headers()
+
     def _send_json(self, data: dict, status: int = 200):
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self._add_cors_headers()
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)

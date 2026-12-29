@@ -154,7 +154,17 @@ export default function App() {
     setScanning(true);
     setMessages((m) => [...m, { role: "user", content: label }]);
     try {
-      const res = await fetch("/api/analyze", {
+      const approxBytes = payload.file_b64 ? payload.file_b64.length * 0.75 : 0;
+      if (approxBytes > 48 * 1024 * 1024) {
+        throw new Error("File is too large (max 48 MB). Please upload a shorter or compressed clip.");
+      }
+      // Route large videos (> 3.8 MB) directly to Render backend to bypass Netlify's 6 MB function body limit
+      const isProd = typeof window !== "undefined" && !window.location.hostname.startsWith("localhost") && window.location.hostname !== "127.0.0.1";
+      const analyzeUrl =
+        isProd && payload.file_b64 && payload.file_b64.length > 5_000_000
+          ? "https://beetrace-ai-backend.onrender.com/api/analyze"
+          : "/api/analyze";
+      const res = await fetch(analyzeUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
