@@ -110,7 +110,13 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data: ScanResult & { error?: string } = await res.json();
+      const raw = await res.text();
+      let data: ScanResult & { error?: string };
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Server returned an unexpected response (HTTP ${res.status}).`);
+      }
       if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
       setActiveScan(data);
       setMessages((m) => [...m, { role: "assistant", content: data.ai_summary || "Forensic scan complete.", scan: data }]);
