@@ -35,7 +35,37 @@ interface Message {
   scan?: ScanResult;
 }
 
-const STORAGE_KEY = "beetrace_react_clean_v1";
+const LEGACY_STORAGE_KEY = "beetrace_react_clean_v1";
+const SESSION_ID_KEY = "beetrace_tab_session_id";
+
+function getTabSessionKey(): string {
+  try {
+    // Purge legacy cross-session localStorage chat history so shared browsers never leak prior users' chats
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    let sid = sessionStorage.getItem(SESSION_ID_KEY);
+    if (!sid) {
+      sid =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem(SESSION_ID_KEY, sid);
+    }
+    return `beetrace_chat_session_${sid}`;
+  } catch {
+    return "beetrace_chat_memory_only";
+  }
+}
+
+function clearAllChatStorage(): void {
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    const sid = sessionStorage.getItem(SESSION_ID_KEY);
+    if (sid) sessionStorage.removeItem(`beetrace_chat_session_${sid}`);
+    sessionStorage.removeItem(SESSION_ID_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function toBase64(blob: Blob): Promise<string> {
   return new Promise((res, rej) => {
@@ -75,10 +105,14 @@ function encodeWav16(samples: Float32Array, sampleRate = 16000): Blob {
 }
 
 export default function App() {
+  const sessionKeyRef = useRef<string>(getTabSessionKey());
   const [messages, setMessages] = useState<Message[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      const raw = sessionStorage.getItem(sessionKeyRef.current);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
     } catch {}
     return [];
   });
@@ -94,7 +128,22 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      // Strictly store only text-safe entries in per-tab sessionStorage (never localStorage)
+      const safe = messages.slice(-30).map((m) => ({
+        role: m.role,
+        content: m.content,
+        scan: m.scan
+          ? {
+              filename: m.scan.filename,
+              media_type: m.scan.media_type,
+              verdict: m.scan.verdict,
+              risk_pct: m.scan.risk_pct,
+              ai_summary: m.scan.ai_summary,
+              evidence: m.scan.evidence?.slice(0, 6),
+            }
+          : undefined,
+      }));
+      sessionStorage.setItem(sessionKeyRef.current, JSON.stringify(safe));
     } catch {}
     if (feedBoxRef.current) {
       feedBoxRef.current.scrollTop = feedBoxRef.current.scrollHeight;
@@ -139,10 +188,27 @@ export default function App() {
     setScanning(true);
     setMessages((m) => [...m, { role: "user", content: text }]);
     try {
+      const recentHistory = messages.slice(-6).map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+      const scanCtx = activeScan
+        ? {
+            filename: activeScan.filename,
+            media_type: activeScan.media_type,
+            verdict: activeScan.verdict,
+            risk_pct: activeScan.risk_pct,
+            evidence: activeScan.evidence?.slice(0, 6),
+          }
+        : undefined;
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, active_scan: activeScan }),
+        body: JSON.stringify({
+          message: text,
+          history: recentHistory,
+          active_scan: scanCtx,
+        }),
       });
       const data = await res.json();
       setMessages((m) => [...m, { role: "assistant", content: data.reply || data.error || "No response." }]);
@@ -537,12 +603,15 @@ export default function App() {
         }}
         onWebcam={handleWebcam}
         onNewChat={() => {
+          clearAllChatStorage();
+          sessionKeyRef.current = getTabSessionKey();
           setMessages([]);
           setActiveScan(undefined);
         }}
         onExportJson={exportJson}
         onClearStorage={() => {
-          localStorage.removeItem(STORAGE_KEY);
+          clearAllChatStorage();
+          sessionKeyRef.current = getTabSessionKey();
           setMessages([]);
           setActiveScan(undefined);
         }}
