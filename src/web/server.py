@@ -28,14 +28,14 @@ from src.evaluation.robustness_stress_test import (
     run_robustness_matrix,
 )
 from src.explainability.forensic_report import build_forensic_verdict, export_forensic_pdf
-from src.explainability.gradcam import ForensicGradCAM
 from src.explainability.llm_analyst import chat_with_forensic_context, inspect_image_with_gemma
 from src.utils.sample_generator import ensure_demo_samples
 from src.vision.face_extractor import FaceExtractor
 from src.vision.frequency_analyzer import FrequencyAnalyzer
 from src.vision.metadata_ela import analyze_metadata_and_ela
 from src.vision.rppg_estimator import RPPGEstimator
-from src.vision.visual_detector import VisualDeepfakeDetector
+
+LIGHTWEIGHT_MODE = os.environ.get("LIGHTWEIGHT_MODE", "0").strip().lower() in {"1", "true", "yes"}
 
 import gc
 
@@ -60,12 +60,15 @@ def _ensure_detectors(media_type: str = "image"):
     if media_type in ("image", "video"):
         if FACE_EXT is None:
             FACE_EXT = FaceExtractor()
-        if VIS_DET is None:
-            VIS_DET = VisualDeepfakeDetector(use_pretrained=False)
         if FREQ_AN is None:
             FREQ_AN = FrequencyAnalyzer()
-        if GRADCAM is None:
-            GRADCAM = ForensicGradCAM(hybrid_model=VIS_DET.model, device=VIS_DET.device)
+        if not LIGHTWEIGHT_MODE:
+            if VIS_DET is None:
+                from src.vision.visual_detector import VisualDeepfakeDetector
+                VIS_DET = VisualDeepfakeDetector(use_pretrained=False)
+            if GRADCAM is None:
+                from src.explainability.gradcam import ForensicGradCAM
+                GRADCAM = ForensicGradCAM(hybrid_model=VIS_DET.model, device=VIS_DET.device)
     if media_type == "video" and RPPG_EST is None:
         RPPG_EST = RPPGEstimator()
     if media_type in ("audio", "video"):
@@ -334,15 +337,18 @@ class ForensicHandler(BaseHTTPRequestHandler):
                 rgb = _perturb(rgb, jpeg_q, blur_k, noise_sigma)
                 fd = FACE_EXT.extract_from_image(rgb)
                 face_img = fd.face_crop
-                vis_pred = VIS_DET.predict_frames([fd.face_crop], apply_resilience=use_resilience)
                 freq_res = FREQ_AN.analyze_face(fd.face_crop)
                 ela_res = analyze_metadata_and_ela(target_path, rgb)
                 ela_img = ela_res.ela_heatmap_rgb
-                gradcam_img = GRADCAM.generate_heatmap(fd.face_crop)
                 fft_img = freq_res.spectrum_image
                 if not fd.face_detected:
                     evidence.append("Warning: No clear human face detected — analyzed center region (reduced biometric confidence).")
-                evidence.append(f"CNN: {vis_pred.cnn_fake_prob*100:.1f}% | ViT: {vis_pred.vit_fake_prob*100:.1f}%")
+                if VIS_DET is not None and GRADCAM is not None:
+                    vis_pred = VIS_DET.predict_frames([fd.face_crop], apply_resilience=use_resilience)
+                    gradcam_img = GRADCAM.generate_heatmap(fd.face_crop)
+                    evidence.append(f"CNN: {vis_pred.cnn_fake_prob*100:.1f}% | ViT: {vis_pred.vit_fake_prob*100:.1f}%")
+                else:
+                    evidence.append("Lightweight spectral + ELA forensic mode active (2D-FFT, ELA splicing, metadata).")
                 evidence.append(freq_res.explanation)
                 evidence.append(ela_res.explanation)
             elif media_type == "audio":
@@ -353,28 +359,29 @@ class ForensicHandler(BaseHTTPRequestHandler):
                 aud_res = AUD_DET.analyze(wave, sr)
                 evidence.append(aud_res.explanation)
             else:
-                va = FACE_EXT.extract_from_video(target_path, max_frames=75)
+                va = FACE_EXT.extract_from_video(target_path, max_frames=30 if LIGHTWEIGHT_MODE else 75)
                 if not va.frames:
                     self._send_json({"error": "Video contains 0 readable frames."}, status=400)
                     return
                 crops = [_perturb(f.face_crop, jpeg_q, blur_k, noise_sigma) for f in va.frames]
                 face_img = crops[0]
-                vis_pred = VIS_DET.predict_frames(crops, apply_resilience=use_resilience)
                 mid = crops[len(crops) // 2]
                 freq_res = FREQ_AN.analyze_face(mid)
                 ela_res = analyze_metadata_and_ela(target_path, mid)
                 ela_img = ela_res.ela_heatmap_rgb
-                gradcam_img = GRADCAM.generate_heatmap(mid)
                 fft_img = freq_res.spectrum_image
 
-                if vis_pred.frame_scores and va.timestamps:
-                    idxs = np.linspace(0, len(va.timestamps) - 1, len(vis_pred.frame_scores), dtype=int)
-                    timeline = [
-                        {"t": round(float(va.timestamps[i]), 2), "risk": round(float(s) * 100.0, 1)}
-                        for i, s in zip(idxs, vis_pred.frame_scores)
-                    ]
-                    peak_pt = max(timeline, key=lambda pt: pt["risk"])
-                    peak_window = f"{peak_pt['t']:.2f}s ({peak_pt['risk']:.1f}% risk)"
+                if VIS_DET is not None and GRADCAM is not None:
+                    vis_pred = VIS_DET.predict_frames(crops, apply_resilience=use_resilience)
+                    gradcam_img = GRADCAM.generate_heatmap(mid)
+                    if vis_pred.frame_scores and va.timestamps:
+                        idxs = np.linspace(0, len(va.timestamps) - 1, len(vis_pred.frame_scores), dtype=int)
+                        timeline = [
+                            {"t": round(float(va.timestamps[i]), 2), "risk": round(float(s) * 100.0, 1)}
+                            for i, s in zip(idxs, vis_pred.frame_scores)
+                        ]
+                        peak_pt = max(timeline, key=lambda pt: pt["risk"])
+                        peak_window = f"{peak_pt['t']:.2f}s ({peak_pt['risk']:.1f}% risk)"
 
                 rppg_res = RPPG_EST.analyze_sequence(
                     [f.forehead_roi for f in va.frames],
@@ -400,7 +407,10 @@ class ForensicHandler(BaseHTTPRequestHandler):
 
                 if va.face_detected_ratio < 0.3:
                     evidence.append(f"Warning: Face detected in only {va.face_detected_ratio*100:.0f}% of frames.")
-                evidence.append(f"CNN: {vis_pred.cnn_fake_prob*100:.1f}% | ViT: {vis_pred.vit_fake_prob*100:.1f}% | Blinks: {va.blink_count}")
+                if VIS_DET is not None:
+                    evidence.append(f"CNN: {vis_pred.cnn_fake_prob*100:.1f}% | ViT: {vis_pred.vit_fake_prob*100:.1f}% | Blinks: {va.blink_count}")
+                else:
+                    evidence.append(f"Lightweight forensic mode active | Blinks: {va.blink_count} (rPPG, 2D-FFT, ELA, audio)")
                 if peak_window:
                     evidence.append(f"Peak Temporal Anomaly Window: {peak_window}")
                 evidence.append(rppg_res.explanation)

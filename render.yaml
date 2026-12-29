@@ -8,6 +8,8 @@ services:
     envVars:
       - key: HOST
         value: 0.0.0.0
+      - key: LIGHTWEIGHT_MODE
+        value: "1"
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL

@@ -60,9 +60,14 @@ def build_forensic_verdict(
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     if media_type == "image":
-        v_val = float(visual_fake_prob) if visual_fake_prob is not None else 0.0
-        f_val = float(freq_fake_prob) if freq_fake_prob is not None else 0.0
-        overall = 0.60 * v_val + 0.40 * f_val
+        if visual_fake_prob is not None and freq_fake_prob is not None:
+            overall = 0.60 * float(visual_fake_prob) + 0.40 * float(freq_fake_prob)
+        elif freq_fake_prob is not None:
+            overall = float(freq_fake_prob)
+        elif visual_fake_prob is not None:
+            overall = float(visual_fake_prob)
+        else:
+            overall = 0.0
     elif media_type == "audio":
         overall = float(audio_fake_prob) if audio_fake_prob is not None else 0.0
     else:
