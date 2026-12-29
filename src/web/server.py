@@ -37,17 +37,44 @@ from src.vision.metadata_ela import analyze_metadata_and_ela
 from src.vision.rppg_estimator import RPPGEstimator
 from src.vision.visual_detector import VisualDeepfakeDetector
 
-SAMPLES_DIR = os.path.join(PROJECT_ROOT, "data", "samples")
-SAMPLE_PATHS = ensure_demo_samples(SAMPLES_DIR)
+import gc
 
-FACE_EXT = FaceExtractor()
-VIS_DET = VisualDeepfakeDetector(use_pretrained=False)
-RPPG_EST = RPPGEstimator()
-FREQ_AN = FrequencyAnalyzer()
-AUD_EXT = AudioExtractor()
-AUD_DET = SpectralAudioDetector()
-AV_SYNC = AVSyncAnalyzer()
-GRADCAM = ForensicGradCAM(hybrid_model=VIS_DET.model, device=VIS_DET.device)
+SAMPLES_DIR = os.path.join(PROJECT_ROOT, "data", "samples")
+SAMPLE_PATHS: dict = {}
+
+# Lazy-loaded forensic detectors (keeps boot RAM ~35 MB so Render starts cleanly on 512 MB)
+FACE_EXT = None
+VIS_DET = None
+RPPG_EST = None
+FREQ_AN = None
+AUD_EXT = None
+AUD_DET = None
+AV_SYNC = None
+GRADCAM = None
+
+
+def _ensure_detectors(media_type: str = "image"):
+    global SAMPLE_PATHS, FACE_EXT, VIS_DET, RPPG_EST, FREQ_AN, AUD_EXT, AUD_DET, AV_SYNC, GRADCAM
+    if not SAMPLE_PATHS:
+        SAMPLE_PATHS = ensure_demo_samples(SAMPLES_DIR)
+    if media_type in ("image", "video"):
+        if FACE_EXT is None:
+            FACE_EXT = FaceExtractor()
+        if VIS_DET is None:
+            VIS_DET = VisualDeepfakeDetector(use_pretrained=False)
+        if FREQ_AN is None:
+            FREQ_AN = FrequencyAnalyzer()
+        if GRADCAM is None:
+            GRADCAM = ForensicGradCAM(hybrid_model=VIS_DET.model, device=VIS_DET.device)
+    if media_type == "video" and RPPG_EST is None:
+        RPPG_EST = RPPGEstimator()
+    if media_type in ("audio", "video"):
+        if AUD_EXT is None:
+            AUD_EXT = AudioExtractor()
+        if AUD_DET is None:
+            AUD_DET = SpectralAudioDetector()
+        if media_type == "video" and AV_SYNC is None:
+            AV_SYNC = AVSyncAnalyzer()
 
 
 def _img_to_b64(rgb_or_gray: np.ndarray) -> str:
@@ -250,6 +277,10 @@ class ForensicHandler(BaseHTTPRequestHandler):
         use_resilience = bool(payload.get("resilience", True))
 
         cleanup = False
+        if demo_key:
+            global SAMPLE_PATHS
+            if not SAMPLE_PATHS:
+                SAMPLE_PATHS = ensure_demo_samples(SAMPLES_DIR)
         if demo_key and demo_key in SAMPLE_PATHS:
             target_path = SAMPLE_PATHS[demo_key]
         else:
@@ -280,6 +311,8 @@ class ForensicHandler(BaseHTTPRequestHandler):
                 media_type = "audio"
             else:
                 media_type = "video"
+
+            _ensure_detectors(media_type)
 
             evidence = []
             gradcam_img = None
