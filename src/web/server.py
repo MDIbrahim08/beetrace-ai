@@ -120,9 +120,16 @@ class ForensicHandler(BaseHTTPRequestHandler):
         return json.loads(raw.decode("utf-8"))
 
     def do_GET(self):
+        if self.path == "/health":
+            self._send_json({"ok": True, "service": "beetrace-ai-backend"})
+            return
         if self.path == "/" or self.path == "/index.html" or self.path == "/chatbot":
             dist_index = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist", "index.html"))
-            html_path = dist_index if os.path.isfile(dist_index) else os.path.join(os.path.dirname(__file__), "index.html")
+            local_index = os.path.join(os.path.dirname(__file__), "index.html")
+            html_path = dist_index if os.path.isfile(dist_index) else local_index
+            if not os.path.isfile(html_path):
+                self._send_json({"ok": True, "service": "beetrace-ai-backend"})
+                return
             with open(html_path, "rb") as f:
                 body = f.read()
             self.send_response(200)
