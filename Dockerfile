@@ -7,21 +7,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# System dependencies for OpenCV, librosa/soundfile, and video decoding
+# System dependencies for audio/video decoding and headless OpenCV
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1 \
     libglib2.0-0 \
     libsndfile1 \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir requests python-dotenv
+# Lightweight CPU-only PyTorch + server-only dependencies (fits Render free tier)
+COPY requirements-server.txt ./
+RUN pip install --no-cache-dir -r requirements-server.txt
 
 COPY src ./src
-# models/ is gitignored; mount a volume or download weights at runtime if needed
-RUN mkdir -p /app/models
+RUN mkdir -p /app/models /app/data/samples
 
 EXPOSE 8502
 
