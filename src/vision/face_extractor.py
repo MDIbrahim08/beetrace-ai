@@ -38,23 +38,28 @@ class FaceExtractor:
 
     def __init__(self, target_size: Tuple[int, int] = (224, 224)):
         self.target_size = target_size
-        cascade_dir = cv2.data.haarcascades
-        self.face_cascade = cv2.CascadeClassifier(
-            cascade_dir + "haarcascade_frontalface_default.xml"
-        )
-        self.eye_cascade = cv2.CascadeClassifier(
-            cascade_dir + "haarcascade_eye.xml"
-        )
+        cascade_dir = getattr(getattr(cv2, "data", None), "haarcascades", "")
+        if hasattr(cv2, "CascadeClassifier") and cascade_dir:
+            self.face_cascade = cv2.CascadeClassifier(
+                cascade_dir + "haarcascade_frontalface_default.xml"
+            )
+            self.eye_cascade = cv2.CascadeClassifier(
+                cascade_dir + "haarcascade_eye.xml"
+            )
+        else:
+            self.face_cascade = None
+            self.eye_cascade = None
 
     def _detect_primary_face(self, gray: np.ndarray) -> Tuple[int, int, int, int, bool]:
         """Detect the largest face in grayscale frame; fallback to center crop."""
         h, w = gray.shape[:2]
-        faces = self.face_cascade.detectMultiScale(
-            gray, scaleFactor=1.1, minNeighbors=4, minSize=(48, 48)
-        )
-        if len(faces) > 0:
-            x, y, fw, fh = max(faces, key=lambda b: b[2] * b[3])
-            return int(x), int(y), int(fw), int(fh), True
+        if self.face_cascade is not None:
+            faces = self.face_cascade.detectMultiScale(
+                gray, scaleFactor=1.1, minNeighbors=4, minSize=(48, 48)
+            )
+            if len(faces) > 0:
+                x, y, fw, fh = max(faces, key=lambda b: b[2] * b[3])
+                return int(x), int(y), int(fw), int(fh), True
 
         side = max(1, int(min(h, w) * 0.6))
         x = max(0, (w - side) // 2)
