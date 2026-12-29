@@ -212,8 +212,22 @@ export function BeeBrainHUD({
           <div className="text-xs font-semibold">{snap.epsilon.toFixed(2)}</div>
         </div>
         <div className="rounded-xl bg-black/[0.04] px-1.5 py-1">
-          <div className="text-[9px] text-[#4a4568]">Policy</div>
-          <div className="text-xs font-semibold">{snap.confidence.toFixed(0)}%</div>
+          <div className="text-[9px] text-[#4a4568]">Accuracy</div>
+          <div className={`text-xs font-semibold ${snap.accuracy >= 90 ? "text-emerald-700" : "text-[#0d0b1a]"}`}>
+            {snap.accuracy.toFixed(1)}%
+          </div>
+        </div>
+      </div>
+
+      {/* Live Continuous Real vs Fake Training Accuracy */}
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-center">
+        <div className="rounded-xl bg-emerald-500/10 px-2 py-1">
+          <span className="text-[9px] text-emerald-800">Real Acc </span>
+          <span className="text-[11px] font-semibold text-emerald-700">{snap.realAccuracy.toFixed(1)}%</span>
+        </div>
+        <div className="rounded-xl bg-rose-500/10 px-2 py-1">
+          <span className="text-[9px] text-rose-800">Fake Acc </span>
+          <span className="text-[11px] font-semibold text-rose-700">{snap.fakeAccuracy.toFixed(1)}%</span>
         </div>
       </div>
 
