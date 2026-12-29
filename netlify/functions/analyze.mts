@@ -20,7 +20,7 @@ const DEMO_RESULTS: Record<string, {
     verdict: "NO STRONG SIGNAL - DEMO PREVIEW",
     risk_pct: 12.4,
     ai_summary:
-      "🐝 Demo Preview: Real Image\n\n✅ No strong manipulation signals in this sample preview (12.4% risk).\n🔍 Texture, lighting, and compression look consistent.\n⚠️ Connect the Python backend (BACKEND_URL) on Netlify to run live PyTorch scans on your own uploads.",
+      "✦ Demo Preview · Real Image\n\n✓ No strong manipulation signals in this sample preview (12.4% risk).\n· Texture, lighting, and compression look consistent.\n△ Connect the Python backend (BACKEND_URL) on Netlify to run live PyTorch scans on your own uploads.",
     evidence: [
       "Demo mode preview — connect BACKEND_URL for live CNN/ViT inference.",
       "Spatial texture & edge blending appear consistent.",
@@ -34,7 +34,7 @@ const DEMO_RESULTS: Record<string, {
     verdict: "POTENTIAL MANIPULATION SIGNAL - DEMO PREVIEW",
     risk_pct: 84.6,
     ai_summary:
-      "🐝 Demo Preview: Fake Image\n\n⚠️ High manipulation risk in this sample preview (84.6% risk).\n🔍 Edge blending and frequency artifacts triggered alerts.\n✨ Connect the Python backend (BACKEND_URL) on Netlify to run live PyTorch scans on your own uploads.",
+      "✦ Demo Preview · Fake Image\n\n△ High manipulation risk in this sample preview (84.6% risk).\n· Edge blending and frequency artifacts triggered alerts.\n→ Connect the Python backend (BACKEND_URL) on Netlify to run live PyTorch scans on your own uploads.",
     evidence: [
       "Demo mode preview — connect BACKEND_URL for live CNN/ViT inference.",
       "Elevated spatial boundary inconsistencies detected in sample preview.",
@@ -48,7 +48,7 @@ const DEMO_RESULTS: Record<string, {
     verdict: "NO STRONG SIGNAL - DEMO PREVIEW",
     risk_pct: 16.2,
     ai_summary:
-      "🐝 Demo Preview: Real Video\n\n✅ Low manipulation risk in this sample preview (16.2% risk).\n💓 Natural motion and pulse-like cues look steady.\n⚠️ Connect the Python backend (BACKEND_URL) on Netlify to run live video scans.",
+      "✦ Demo Preview · Real Video\n\n✓ Low manipulation risk in this sample preview (16.2% risk).\n· Natural motion and pulse-like cues look steady.\n△ Connect the Python backend (BACKEND_URL) on Netlify to run live video scans.",
     evidence: [
       "Demo mode preview — connect BACKEND_URL for live video inference.",
       "Consistent temporal motion across sample preview.",
@@ -61,7 +61,7 @@ const DEMO_RESULTS: Record<string, {
     verdict: "POTENTIAL MANIPULATION SIGNAL - DEMO PREVIEW",
     risk_pct: 79.8,
     ai_summary:
-      "🐝 Demo Preview: Fake Video\n\n⚠️ Elevated manipulation risk in this sample preview (79.8% risk).\n💓 Temporal flicker and irregular pulse cues flagged.\n✨ Connect the Python backend (BACKEND_URL) on Netlify to run live video scans.",
+      "✦ Demo Preview · Fake Video\n\n△ Elevated manipulation risk in this sample preview (79.8% risk).\n· Temporal flicker and irregular pulse cues flagged.\n→ Connect the Python backend (BACKEND_URL) on Netlify to run live video scans.",
     evidence: [
       "Demo mode preview — connect BACKEND_URL for live video inference.",
       "Temporal inconsistency detected in sample preview.",
@@ -74,7 +74,7 @@ const DEMO_RESULTS: Record<string, {
     verdict: "NO STRONG SIGNAL - DEMO PREVIEW",
     risk_pct: 11.0,
     ai_summary:
-      "🐝 Demo Preview: Real Audio\n\n✅ Natural voice characteristics in this sample preview (11.0% risk).\n🎙️ Spectral distribution looks organic.\n⚠️ Connect the Python backend (BACKEND_URL) on Netlify for live audio scans.",
+      "✦ Demo Preview · Real Audio\n\n✓ Natural voice characteristics in this sample preview (11.0% risk).\n· Spectral distribution looks organic.\n△ Connect the Python backend (BACKEND_URL) on Netlify for live audio scans.",
     evidence: [
       "Demo mode preview — connect BACKEND_URL for live audio inference.",
     ],
@@ -86,7 +86,7 @@ const DEMO_RESULTS: Record<string, {
     verdict: "POTENTIAL MANIPULATION SIGNAL - DEMO PREVIEW",
     risk_pct: 87.3,
     ai_summary:
-      "🐝 Demo Preview: Fake Audio\n\n⚠️ Synthetic voice cues flagged in this sample preview (87.3% risk).\n🎙️ Vocoder-like harmonic smoothing detected.\n✨ Connect the Python backend (BACKEND_URL) on Netlify for live audio scans.",
+      "✦ Demo Preview · Fake Audio\n\n△ Synthetic voice cues flagged in this sample preview (87.3% risk).\n· Vocoder-like harmonic smoothing detected.\n→ Connect the Python backend (BACKEND_URL) on Netlify for live audio scans.",
     evidence: [
       "Demo mode preview — connect BACKEND_URL for live audio inference.",
     ],
@@ -152,3 +152,4 @@ export const config = {
   path: "/api/analyze",
   method: ["POST"],
 };
+
