@@ -126,6 +126,17 @@ export default function App() {
   const [liveTranscript, setLiveTranscript] = useState("");
   const feedBoxRef = useRef<HTMLDivElement>(null);
 
+  // Silently wake the Render backend when the page opens so scans don't hit cold-start 504s
+  useEffect(() => {
+    const isProd =
+      typeof window !== "undefined" &&
+      !window.location.hostname.startsWith("localhost") &&
+      window.location.hostname !== "127.0.0.1";
+    if (isProd) {
+      fetch("https://beetrace-ai-backend.onrender.com/health", { mode: "cors" }).catch(() => {});
+    }
+  }, []);
+
   useEffect(() => {
     try {
       // Strictly store only text-safe entries in per-tab sessionStorage (never localStorage)

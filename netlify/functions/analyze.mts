@@ -115,6 +115,12 @@ export default async (req: Request): Promise<Response> => {
         body: JSON.stringify(body),
       });
       const text = await upstream.text();
+      if (!text.trim() && (upstream.status === 502 || upstream.status === 504)) {
+        return Response.json(
+          { error: "△ The scanner backend is waking up from sleep. Please try again in ~20 seconds." },
+          { status: 503 }
+        );
+      }
       return new Response(text, {
         status: upstream.status,
         headers: { "Content-Type": "application/json" },
